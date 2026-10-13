@@ -112,6 +112,7 @@ This table supports order-level metrics such as order volume, cancellation rate 
 | freight_value | | Freight value |
 
 This is the main fact table for item-level commercial analysis.
+**Uniqueness constraint:** The combination of `order_id` and `order_item_id` must be unique, ensuring that each item within an order is represented only once. Neither column is individually unique.
 
 ### fact_payments
 
@@ -145,21 +146,16 @@ Reviews are kept at their natural grain because an order may contain multiple re
 
 ## Key Relationships
 
-```text
-dim_customer
-      ?
-      ??? fact_orders
-              ?
-              ??? fact_order_items
-              ?       ??? dim_product
-              ?       ??? dim_seller
-              ?
-              ??? fact_payments
-              ?
-              ??? fact_reviews
+- `dim_customer` ? `fact_orders`: one-to-many
+- `dim_customer` ? `fact_order_items`: one-to-many
+- `dim_product` ? `fact_order_items`: one-to-many
+- `dim_seller` ? `fact_order_items`: one-to-many
+- `dim_date` ? `fact_orders`: one-to-many
+- `dim_date` ? `fact_order_items`: one-to-many
+- `dim_date` ? `fact_reviews`: one-to-many
 
-dim_date
-      ?
-      ??? fact_orders
-      ??? fact_order_items
-      ??? fact_reviews
+The `customer_key` in `fact_order_items` is derived through the relationship between the source order items and the corresponding order, which identifies the customer.
+
+The date dimension supports time-based analysis across different business processes. Separate date keys are used for different date roles where applicable, such as order purchase date and review creation or answer date.
+
+The payment and review tables retain their own grain. Measures from different fact tables should not be joined directly without considering their granularity, as this can multiply rows and lead to double-counting.
