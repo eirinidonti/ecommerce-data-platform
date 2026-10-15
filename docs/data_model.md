@@ -146,13 +146,13 @@ Reviews are kept at their natural grain because an order may contain multiple re
 
 ## Key Relationships
 
-- `dim_customer` ? `fact_orders`: one-to-many
-- `dim_customer` ? `fact_order_items`: one-to-many
-- `dim_product` ? `fact_order_items`: one-to-many
-- `dim_seller` ? `fact_order_items`: one-to-many
-- `dim_date` ? `fact_orders`: one-to-many
-- `dim_date` ? `fact_order_items`: one-to-many
-- `dim_date` ? `fact_reviews`: one-to-many
+- `dim_customer` -> `fact_orders`: one-to-many
+- `dim_customer` -> `fact_order_items`: one-to-many
+- `dim_product` -> `fact_order_items`: one-to-many
+- `dim_seller` -> `fact_order_items`: one-to-many
+- `dim_date` -> `fact_orders`: one-to-many
+- `dim_date` -> `fact_order_items`: one-to-many
+- `dim_date` -> `fact_reviews`: one-to-many
 
 The `customer_key` in `fact_order_items` is derived through the relationship between the source order items and the corresponding order, which identifies the customer.
 
