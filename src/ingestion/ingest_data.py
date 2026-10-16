@@ -32,6 +32,26 @@ SCHEMA_NAME = "staging"
 CHUNK_SIZE = 50_000
 
 
+def validate_source_files():
+    """Check that all required CSV files exist before ingestion."""
+    missing_files = [
+        filename
+        for filename in CSV_FILES
+        if not (RAW_DATA_DIR / filename).is_file()
+    ]
+
+    if missing_files:
+        missing_list = "\n".join(
+            f"- {filename}" for filename in missing_files
+        )
+        raise FileNotFoundError(
+            f"Missing required source files:\n{missing_list}"
+        )
+
+    print(f"Source validation successful: {len(CSV_FILES)} files found.")
+
+
+
 def create_db_engine():
     """Create a PostgreSQL connection using credentials from .env."""
     connection_url = URL.create(
@@ -54,9 +74,29 @@ def create_staging_schema(engine):
         )
 
 
+def validate_row_count(engine, table_name, expected_rows):
+    """Verify that the staging table contains the expected number of rows."""
+    query = text(
+        f'SELECT COUNT(*) FROM "{SCHEMA_NAME}"."{table_name}"'
+    )
+
+    with engine.connect() as connection:
+        actual_rows = connection.execute(query).scalar_one()
+
+    if actual_rows != expected_rows:
+        raise ValueError(
+            f"Row count mismatch for {table_name}: "
+            f"expected {expected_rows:,}, found {actual_rows:,}."
+        )
+
+    print(f"Row count validation passed: {table_name} ({actual_rows:,} rows).")
+
+
+
 def load_csv_to_staging(engine, filename, table_name):
-    """Load a CSV into staging in chunks, replacing its previous contents."""
+    """Load a CSV into a temporary table and publish it after success."""
     file_path = RAW_DATA_DIR / filename
+    temp_table = f"{table_name}__load"
 
     if not file_path.is_file():
         raise FileNotFoundError(f"Source CSV not found: {file_path}")
@@ -66,24 +106,68 @@ def load_csv_to_staging(engine, filename, table_name):
     total_rows = 0
     first_chunk = True
 
-    # Read and load smaller batches to limit memory usage.
-    for chunk in pd.read_csv(file_path, chunksize=CHUNK_SIZE):
-        chunk.to_sql(
-            name=table_name,
-            con=engine,
-            schema=SCHEMA_NAME,
-            if_exists="replace" if first_chunk else "append",
-            index=False,
-            chunksize=1_000,
+    try:
+        # Load each batch into a temporary table, preserving the final table.
+        for chunk in pd.read_csv(file_path, chunksize=CHUNK_SIZE):
+            chunk.to_sql(
+                name=temp_table,
+                con=engine,
+                schema=SCHEMA_NAME,
+                if_exists="replace" if first_chunk else "append",
+                index=False,
+                chunksize=1_000,
+            )
+
+            total_rows += len(chunk)
+            first_chunk = False
+
+        # An empty source file should not replace a valid existing table.
+        if first_chunk:
+            raise ValueError(f"Source CSV is empty: {filename}")
+
+        # Publish the completed table in one database transaction.
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    f"DROP TABLE IF EXISTS "
+                    f'"{SCHEMA_NAME}"."{table_name}"'
+                )
+            )
+            connection.execute(
+                text(
+                    f'ALTER TABLE "{SCHEMA_NAME}"."{temp_table}" '
+                    f'RENAME TO "{table_name}"'
+                )
+            )
+
+        print(
+            f"Loaded {total_rows:,} rows into "
+            f"{SCHEMA_NAME}.{table_name}."
         )
+        
+        validate_row_count(engine, table_name, total_rows)
 
-        total_rows += len(chunk)
-        first_chunk = False
+    except Exception:
+        # Remove the incomplete temporary table, if one was created.
+        try:
+            with engine.begin() as connection:
+                connection.execute(
+                    text(
+                        f'DROP TABLE IF EXISTS '
+                        f'"{SCHEMA_NAME}"."{temp_table}"'
+                    )
+                )
+        except Exception as cleanup_error:
+            print(f"Warning: temporary table cleanup failed: {cleanup_error}")
 
-    print(f"Loaded {total_rows:,} rows into {table_name}.")
+        raise
+
 
 
 def main():
+    
+    # Validate all source files before making database changes.
+    validate_source_files()
     engine = create_db_engine()
 
     try:
