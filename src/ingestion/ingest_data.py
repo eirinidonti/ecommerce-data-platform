@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
+from sqlalchemy import Text, create_engine, text
 from sqlalchemy.engine import URL
 
 
@@ -108,7 +108,7 @@ def load_csv_to_staging(engine, filename, table_name):
 
     try:
         # Load each batch into a temporary table, preserving the final table.
-        for chunk in pd.read_csv(file_path, chunksize=CHUNK_SIZE):
+        for chunk in pd.read_csv(file_path, chunksize=CHUNK_SIZE, dtype=str, keep_default_na=False,):
             chunk.to_sql(
                 name=temp_table,
                 con=engine,
@@ -116,6 +116,7 @@ def load_csv_to_staging(engine, filename, table_name):
                 if_exists="replace" if first_chunk else "append",
                 index=False,
                 chunksize=1_000,
+                dtype={column: Text() for column in chunk.columns},
             )
 
             total_rows += len(chunk)
