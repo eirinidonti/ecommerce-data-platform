@@ -30,7 +30,7 @@ def create_db_engine():
 def check_required_columns(connection, table_name, columns):
     """Report empty values in columns that should always be populated."""
     print(f"\nChecking required columns in {SCHEMA_NAME}.{table_name}:")
-
+    all_passed = True
     for column in columns:
         query = text(
             f'''
@@ -47,6 +47,9 @@ def check_required_columns(connection, table_name, columns):
             print(f"PASS: {column} has no empty values.")
         else:
             print(f"FAIL: {column} has {count:,} empty values.")
+            all_passed = False
+
+    return all_passed
 
 
 def check_unique_key(connection, table_name, column):
@@ -72,6 +75,8 @@ def check_unique_key(connection, table_name, column):
             f"FAIL: {table_name}.{column} has "
             f"{duplicate_count:,} duplicated keys."
         )
+    
+    return duplicate_count == 0
 
 
 def check_composite_key(connection, table_name, columns):
@@ -104,6 +109,7 @@ def check_composite_key(connection, table_name, columns):
             f"{duplicate_count:,} duplicated combinations."
         )
 
+    return duplicate_count == 0
 
 def check_relationship(
     connection,
@@ -142,6 +148,7 @@ def check_relationship(
             f"{unmatched_count:,} unmatched rows."
         )
         
+    return unmatched_count == 0
     
 def check_value_range(
     connection,
@@ -165,7 +172,6 @@ def check_value_range(
         '''
     )
     
-
     invalid_count = connection.execute(
         query,
         {"minimum": minimum, "maximum": maximum},
@@ -182,13 +188,15 @@ def check_value_range(
             f"{invalid_count:,} invalid values."
         )
 
-
+    return invalid_count == 0
 
 def main():
+    results = []
     engine = create_db_engine()
 
     try:
         with engine.connect() as connection:
+            results.append(
             check_required_columns(
                 connection,
                 "customers",
@@ -200,112 +208,188 @@ def main():
                     "customer_state",
                 ],
             )
-            
-            check_unique_key(connection, "customers", "customer_id")
-            check_unique_key(connection, "orders", "order_id")
-            check_unique_key(connection, "products", "product_id")
-            check_unique_key(connection, "sellers", "seller_id")
-            
-            check_required_columns(
-                connection,
-                "sellers",
-                ["seller_id"],
             )
             
-            check_required_columns(
-                connection,
-                "products",
-                ["product_id"],
+            results.append(
+                check_unique_key(connection, "customers", "customer_id")
+            )
+            results.append(
+                check_unique_key(connection, "orders", "order_id")
+            )
+            results.append(
+                check_unique_key(connection, "products", "product_id")
+            )
+            results.append(
+                check_unique_key(connection, "sellers", "seller_id")
             )
             
-            check_required_columns(
-                connection,
-                "orders",
-                ["order_id", "customer_id"],
+            results.append(
+                check_required_columns(
+                    connection,
+                    "sellers",
+                    ["seller_id"],
+                )
             )
             
-            check_composite_key(
-                connection,
-                "order_items",
-                ["order_id", "order_item_id"],
+            results.append(
+                check_required_columns(
+                    connection,
+                    "products",
+                    ["product_id"],
+                )
             )
             
-            check_required_columns(
-                connection,
-                "order_items",
-                ["order_id", "order_item_id", "product_id", "seller_id"],
+            results.append(
+                check_required_columns(
+                    connection,
+                    "orders",
+                    ["order_id", "customer_id"],
+                )
             )
             
-            check_required_columns(
-                connection,
-                "order_payments",
-                ["order_id", "payment_sequential"],
+            results.append(
+                check_composite_key(
+                    connection,
+                    "order_items",
+                    ["order_id", "order_item_id"],
+                )
             )
             
-            check_required_columns(
-                connection,
-                "order_reviews",
-                ["review_id", "order_id"],
+            results.append(
+                check_required_columns(
+                    connection,
+                    "order_items",
+                    ["order_id", "order_item_id", "product_id", "seller_id"],
+                )
             )
             
-            check_relationship(
-                connection,
-                "orders",
-                "customer_id",
-                "customers",
-                "customer_id",
+            results.append(
+                check_required_columns(
+                    connection,
+                    "order_payments",
+                    ["order_id", "payment_sequential"],
+                )
             )
 
-            check_relationship(
-                connection,
-                "order_items",
-                "order_id",
-                "orders",
-                "order_id",
-            )
-
-            check_relationship(
-                connection,
-                "order_items",
-                "product_id",
-                "products",
-                "product_id",
-            )
-
-            check_relationship(
-                connection,
-                "order_items",
-                "seller_id",
-                "sellers",
-                "seller_id",
+            results.append(
+                check_required_columns(
+                    connection,
+                    "order_reviews",
+                    ["review_id", "order_id"],
+                )
             )
             
-            check_value_range(
-                connection,
-                "order_reviews",
-                "review_score",
-                1,
-                5,
+            results.append(
+                check_relationship(
+                    connection,
+                    "orders",
+                    "customer_id",
+                    "customers",
+                    "customer_id",
+                )
+            )
+
+            results.append(
+                check_relationship(
+                    connection,
+                    "order_items",
+                    "order_id",
+                    "orders",
+                    "order_id",
+                )
+            )
+
+            results.append(
+                check_relationship(
+                    connection,
+                    "order_items",
+                    "product_id",
+                    "products",
+                    "product_id",
+                )
+            )
+
+            results.append(
+                check_relationship(
+                    connection,
+                    "order_items",
+                    "seller_id",
+                    "sellers",
+                    "seller_id",
+                )
             )
             
-            check_value_range(
-                connection,
-                "order_items",
-                "price",
-                0,
+            results.append(
+                check_relationship(
+                    connection,
+                    "order_payments",
+                    "order_id",
+                    "orders",
+                    "order_id",
+                )
+            )
+            
+            results.append(
+                check_value_range(
+                    connection,
+                    "order_reviews",
+                    "review_score",
+                    1,
+                    5,
+                )
+            )
+            
+            results.append(
+                check_value_range(
+                    connection,
+                    "order_payments",
+                    "payment_value",
+                    0,
+                    999999999,
+                )
+            )
+            
+            results.append(
+                check_value_range(
+                    connection,
+                    "order_payments",
+                    "payment_installments",
+                    1,
+                    99,
+                )
+            )
+            
+            
+            results.append(
+                check_value_range(
+                    connection,
+                    "order_items",
+                    "price",
+                    0,
                 999999999,
+              )
             )
             
-            check_value_range(
-                connection,
-                "order_items",
+            results.append(
+                check_value_range(
+                    connection,
+                    "order_items",
                 "freight_value",
                 0,
                 999999999,
             )
+            )
             
     finally:
         engine.dispose()
+        
+        passed = sum(results)
+        failed = len(results) - passed
+
+        print("\nValidation summary")
+        print(f"Passed: {passed}")
+        print(f"Failed: {failed}")
+        print(f"Overall status: {'PASS' if failed == 0 else 'FAIL'}")
 
 
 if __name__ == "__main__":
