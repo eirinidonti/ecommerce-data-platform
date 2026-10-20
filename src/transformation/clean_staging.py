@@ -1,0 +1,168 @@
+import os
+
+from dotenv import load_dotenv
+from sqlalchemy import URL, create_engine, text
+
+SOURCE_SCHEMA = "staging"
+TARGET_SCHEMA = "clean"
+
+SOURCE_TABLES = [
+    "customers",
+    "geolocation",
+    "orders",
+    "order_items",
+    "order_payments",
+    "order_reviews",
+    "products",
+    "sellers",
+    "category_translation",
+]
+
+def create_db_engine():
+    """Create a PostgreSQL connection using credentials from .env."""
+    load_dotenv()
+
+    connection_url = URL.create(
+        drivername="postgresql+psycopg",
+        username=os.getenv("DB_USER"),
+        password=os.getenv("DB_PASSWORD"),
+        host=os.getenv("DB_HOST"),
+        port=int(os.getenv("DB_PORT", "5432")),
+        database=os.getenv("DB_NAME"),
+    )
+
+    return create_engine(connection_url)
+
+def create_target_schema(engine):
+    """Create the target schema if it does not exist."""
+    with engine.begin() as connection:
+        connection.execute(
+            text(f'CREATE SCHEMA IF NOT EXISTS "{TARGET_SCHEMA}"')
+        )
+        
+def check_source_schema(engine):
+    """Check whether the source schema exists."""
+    with engine.connect() as connection:
+        result = connection.execute(
+            text(
+                """
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM information_schema.schemata
+                    WHERE schema_name = :schema_name
+                )
+                """
+            ),
+            {"schema_name": SOURCE_SCHEMA},
+        )
+
+        schema_exists = result.scalar()
+
+    if not schema_exists:
+        raise ValueError(
+            f"Source schema '{SOURCE_SCHEMA}' does not exist."
+        )
+
+    print(f"PASS: Source schema '{SOURCE_SCHEMA}' exists.")
+    
+
+def check_source_tables(engine, tables):
+    """Check whether all expected source tables exist."""
+    with engine.connect() as connection:
+        result = connection.execute(
+            text(
+                """
+                SELECT table_name
+                FROM information_schema.tables
+                WHERE table_schema = :schema_name
+                """
+            ),
+            {"schema_name": SOURCE_SCHEMA},
+        )
+
+        existing_tables = {row[0] for row in result}
+
+    missing_tables = set(tables) - existing_tables
+
+    if missing_tables:
+        raise ValueError(
+            f"Missing tables in schema '{SOURCE_SCHEMA}': "
+            f"{sorted(missing_tables)}"
+        )
+
+    print(
+        f"PASS: All {len(tables)} expected tables "
+        f"exist in schema '{SOURCE_SCHEMA}'."
+    )
+    
+def create_clean_customers(engine):
+    """Create a typed customers table in the clean schema."""
+    query = text(
+        """
+        CREATE TABLE IF NOT EXISTS clean.customers (
+            customer_id VARCHAR(50) PRIMARY KEY,
+            customer_unique_id VARCHAR(50) NOT NULL,
+            customer_zip_code_prefix VARCHAR(10) NOT NULL,
+            customer_city VARCHAR(100) NOT NULL,
+            customer_state CHAR(2) NOT NULL
+        )
+        """
+    )
+
+    with engine.begin() as connection:
+        connection.execute(query)
+
+    print("PASS: Table 'clean.customers' is ready.")
+    
+
+def load_clean_customers(engine):
+    """Load valid customer records into the clean schema."""
+    query = text(
+        """
+        INSERT INTO clean.customers (
+            customer_id,
+            customer_unique_id,
+            customer_zip_code_prefix,
+            customer_city,
+            customer_state
+        )
+        SELECT
+            customer_id,
+            customer_unique_id,
+            customer_zip_code_prefix,
+            customer_city,
+            customer_state
+        FROM staging.customers
+        WHERE NULLIF(TRIM(customer_id), '') IS NOT NULL
+          AND NULLIF(TRIM(customer_unique_id), '') IS NOT NULL
+          AND NULLIF(TRIM(customer_zip_code_prefix), '') IS NOT NULL
+          AND NULLIF(TRIM(customer_city), '') IS NOT NULL
+          AND NULLIF(TRIM(customer_state), '') IS NOT NULL
+        ON CONFLICT (customer_id) DO NOTHING
+        """
+    )
+
+    with engine.begin() as connection:
+        result = connection.execute(query)
+
+    print(f"Loaded {result.rowcount} customer records into clean.customers.")
+    
+def main():
+    """Run the staging transformation preparation checks."""
+    engine = create_db_engine()
+
+    try:
+        check_source_schema(engine)
+        check_source_tables(engine, SOURCE_TABLES)
+        create_target_schema(engine)
+        create_clean_customers(engine)
+        load_clean_customers(engine)
+        print("\nStaging preparation checks completed successfully.")
+
+    finally:
+        engine.dispose()
+
+
+if __name__ == "__main__":
+    main()
+    
