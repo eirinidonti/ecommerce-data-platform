@@ -114,6 +114,68 @@ def create_clean_customers(engine):
 
     print("PASS: Table 'clean.customers' is ready.")
     
+def create_clean_products(engine):
+    """Create a typed products table in the clean schema."""
+    query = text(
+        """
+        CREATE TABLE IF NOT EXISTS clean.products (
+            product_id VARCHAR(50) PRIMARY KEY,
+            product_category_name VARCHAR(100),
+            product_name_lenght INTEGER,
+            product_description_lenght INTEGER,
+            product_photos_qty INTEGER,
+            product_weight_g NUMERIC,
+            product_length_cm NUMERIC,
+            product_height_cm NUMERIC,
+            product_width_cm NUMERIC
+        )
+        """
+    )
+
+    with engine.begin() as connection:
+        connection.execute(query)
+
+    print("PASS: Table 'clean.products' is ready.")
+    
+
+def load_clean_products(engine):
+    """Load products with cleaned values and appropriate data types."""
+    query = text(
+        """
+        INSERT INTO clean.products (
+            product_id,
+            product_category_name,
+            product_name_lenght,
+            product_description_lenght,
+            product_photos_qty,
+            product_weight_g,
+            product_length_cm,
+            product_height_cm,
+            product_width_cm
+        )
+        SELECT
+            TRIM(product_id),
+            NULLIF(TRIM(product_category_name), ''),
+            NULLIF(TRIM(product_name_lenght), '')::INTEGER,
+            NULLIF(TRIM(product_description_lenght), '')::INTEGER,
+            NULLIF(TRIM(product_photos_qty), '')::INTEGER,
+            NULLIF(TRIM(product_weight_g), '')::NUMERIC,
+            NULLIF(TRIM(product_length_cm), '')::NUMERIC,
+            NULLIF(TRIM(product_height_cm), '')::NUMERIC,
+            NULLIF(TRIM(product_width_cm), '')::NUMERIC
+        FROM staging.products
+        WHERE NULLIF(TRIM(product_id), '') IS NOT NULL
+        ON CONFLICT (product_id) DO NOTHING
+        """
+    )
+
+    with engine.begin() as connection:
+        result = connection.execute(query)
+
+    print(
+        f"Loaded {result.rowcount} product records "
+        "into clean.products."
+    )
 
 def load_clean_customers(engine):
     """Load valid customer records into the clean schema."""
@@ -156,7 +218,9 @@ def main():
         check_source_tables(engine, SOURCE_TABLES)
         create_target_schema(engine)
         create_clean_customers(engine)
+        create_clean_products(engine)
         load_clean_customers(engine)
+        load_clean_products(engine)
         print("\nStaging preparation checks completed successfully.")
 
     finally:
