@@ -156,6 +156,43 @@ def create_clean_sellers(engine):
     print("PASS: Table 'clean.sellers' is ready.")
     
 
+def create_clean_category_translation(engine):
+    """Create a typed category translation table in the clean schema."""
+    query = text(
+        """
+        CREATE TABLE IF NOT EXISTS clean.category_translation (
+            product_category_name VARCHAR(100) PRIMARY KEY,
+            product_category_name_english VARCHAR(100) NOT NULL
+        )
+        """
+    )
+
+    with engine.begin() as connection:
+        connection.execute(query)
+
+    print("PASS: Table 'clean.category_translation' is ready.")
+    
+
+def create_clean_geolocation(engine):
+    """Create a typed geolocation table in the clean schema."""
+    query = text(
+        """
+        CREATE TABLE IF NOT EXISTS clean.geolocation (
+            geolocation_zip_code_prefix VARCHAR(10) NOT NULL,
+            geolocation_lat NUMERIC(10, 8) NOT NULL,
+            geolocation_lng NUMERIC(11, 8) NOT NULL,
+            geolocation_city VARCHAR(100) NOT NULL,
+            geolocation_state CHAR(2) NOT NULL
+        )
+        """
+    )
+
+    with engine.begin() as connection:
+        connection.execute(query)
+
+    print("PASS: Table 'clean.geolocation' is ready.")
+    
+
 def load_clean_products(engine):
     """Load products with cleaned values and appropriate data types."""
     query = text(
@@ -256,6 +293,67 @@ def load_clean_sellers(engine):
 
     print(f"Loaded {result.rowcount} seller records into clean.sellers.")
     
+
+def load_clean_category_translation(engine):
+    """Load category translations into the clean schema."""
+    query = text(
+        """
+        INSERT INTO clean.category_translation (
+            product_category_name,
+            product_category_name_english
+        )
+        SELECT
+            TRIM(product_category_name),
+            TRIM(product_category_name_english)
+        FROM staging.category_translation
+        WHERE NULLIF(TRIM(product_category_name), '') IS NOT NULL
+          AND NULLIF(TRIM(product_category_name_english), '') IS NOT NULL
+        ON CONFLICT (product_category_name) DO NOTHING
+        """
+    )
+
+    with engine.begin() as connection:
+        result = connection.execute(query)
+
+    print(
+        f"Loaded {result.rowcount} category translations "
+        "into clean.category_translation."
+    )
+    
+def load_clean_geolocation(engine):
+    """Load geolocation records without exact duplicates."""
+    query = text(
+        """
+        INSERT INTO clean.geolocation (
+            geolocation_zip_code_prefix,
+            geolocation_lat,
+            geolocation_lng,
+            geolocation_city,
+            geolocation_state
+        )
+        SELECT DISTINCT
+            TRIM(geolocation_zip_code_prefix),
+            TRIM(geolocation_lat)::NUMERIC,
+            TRIM(geolocation_lng)::NUMERIC,
+            TRIM(geolocation_city),
+            TRIM(geolocation_state)
+        FROM staging.geolocation
+        WHERE NULLIF(TRIM(geolocation_zip_code_prefix), '') IS NOT NULL
+          AND NULLIF(TRIM(geolocation_lat), '') IS NOT NULL
+          AND NULLIF(TRIM(geolocation_lng), '') IS NOT NULL
+          AND NULLIF(TRIM(geolocation_city), '') IS NOT NULL
+          AND NULLIF(TRIM(geolocation_state), '') IS NOT NULL
+        """
+    )
+
+    with engine.begin() as connection:
+        result = connection.execute(query)
+
+    print(
+        f"Loaded {result.rowcount} geolocation records "
+        "into clean.geolocation."
+    )
+    
 def main():
     """Run the staging transformation preparation checks."""
     engine = create_db_engine()
@@ -267,9 +365,13 @@ def main():
         create_clean_customers(engine)
         create_clean_products(engine)
         create_clean_sellers(engine)
+        create_clean_category_translation(engine)
+        create_clean_geolocation(engine)
         load_clean_customers(engine)
         load_clean_products(engine)
         load_clean_sellers(engine)
+        load_clean_category_translation(engine)
+        load_clean_geolocation(engine)
         print("\nStaging preparation checks completed successfully.")
 
     finally:

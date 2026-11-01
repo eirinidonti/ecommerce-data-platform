@@ -31,4 +31,12 @@ Original staging data preserved.
 - Verified source-to-clean value consistency.
 - Preserved the original staging data.
 
+#### Category Translation
+- Created a typed `clean.category_translation` table.
+- Preserved all 71 category translations.
+- Validated completeness and uniqueness of both category name columns.
+- Verified source-to-clean value consistency.
+- Identified two product categories without English translations.
+- Preserved untranslated categories in the products dataset.
+
 Use of "Brazilian E-Commerce Public Dataset by Olist" raw data
