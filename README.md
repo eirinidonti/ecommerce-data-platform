@@ -22,4 +22,13 @@ Original staging data preserved.
 - Checked numeric attributes for negative values.
 - Preserved missing values from the source dataset as NULL.
 
+#### Sellers
+- Created a typed `clean.sellers` table.
+- Preserved all 3,095 seller records.
+- Validated seller_id completeness and uniqueness.
+- Validated ZIP code format (5 digits).
+- Validated state code format (2 characters).
+- Verified source-to-clean value consistency.
+- Preserved the original staging data.
+
 Use of "Brazilian E-Commerce Public Dataset by Olist" raw data

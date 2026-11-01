@@ -137,6 +137,24 @@ def create_clean_products(engine):
 
     print("PASS: Table 'clean.products' is ready.")
     
+def create_clean_sellers(engine):
+    """Create a typed sellers table in the clean schema."""
+    query = text(
+        """
+        CREATE TABLE IF NOT EXISTS clean.sellers (
+            seller_id VARCHAR(50) PRIMARY KEY,
+            seller_zip_code_prefix VARCHAR(10) NOT NULL,
+            seller_city VARCHAR(100) NOT NULL,
+            seller_state CHAR(2) NOT NULL
+        )
+        """
+    )
+
+    with engine.begin() as connection:
+        connection.execute(query)
+
+    print("PASS: Table 'clean.sellers' is ready.")
+    
 
 def load_clean_products(engine):
     """Load products with cleaned values and appropriate data types."""
@@ -209,6 +227,35 @@ def load_clean_customers(engine):
 
     print(f"Loaded {result.rowcount} customer records into clean.customers.")
     
+def load_clean_sellers(engine):
+    """Load valid seller records into the clean schema."""
+    query = text(
+        """
+        INSERT INTO clean.sellers (
+            seller_id,
+            seller_zip_code_prefix,
+            seller_city,
+            seller_state
+        )
+        SELECT
+            TRIM(seller_id),
+            TRIM(seller_zip_code_prefix),
+            TRIM(seller_city),
+            TRIM(seller_state)
+        FROM staging.sellers
+        WHERE NULLIF(TRIM(seller_id), '') IS NOT NULL
+          AND NULLIF(TRIM(seller_zip_code_prefix), '') IS NOT NULL
+          AND NULLIF(TRIM(seller_city), '') IS NOT NULL
+          AND NULLIF(TRIM(seller_state), '') IS NOT NULL
+        ON CONFLICT (seller_id) DO NOTHING
+        """
+    )
+
+    with engine.begin() as connection:
+        result = connection.execute(query)
+
+    print(f"Loaded {result.rowcount} seller records into clean.sellers.")
+    
 def main():
     """Run the staging transformation preparation checks."""
     engine = create_db_engine()
@@ -219,8 +266,10 @@ def main():
         create_target_schema(engine)
         create_clean_customers(engine)
         create_clean_products(engine)
+        create_clean_sellers(engine)
         load_clean_customers(engine)
         load_clean_products(engine)
+        load_clean_sellers(engine)
         print("\nStaging preparation checks completed successfully.")
 
     finally:
