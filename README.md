@@ -12,4 +12,14 @@ customer_state length validated.
 Source-to-clean value consistency validated.
 Original staging data preserved.
 
+#### Products
+- Created a typed `clean.products` table.
+- Converted numeric attributes from TEXT to INTEGER and NUMERIC.
+- Trimmed whitespace and converted empty strings to NULL.
+- Preserved all 32,951 product records.
+- Validated product_id completeness and uniqueness.
+- Verified source-to-clean value consistency.
+- Checked numeric attributes for negative values.
+- Preserved missing values from the source dataset as NULL.
+
 Use of "Brazilian E-Commerce Public Dataset by Olist" raw data
