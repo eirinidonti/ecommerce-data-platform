@@ -192,6 +192,136 @@ def create_clean_geolocation(engine):
 
     print("PASS: Table 'clean.geolocation' is ready.")
     
+    
+def create_clean_orders(engine):
+    """Create the clean orders table."""
+    query = text(
+        """
+        CREATE TABLE IF NOT EXISTS clean.orders (
+            order_id VARCHAR(50) PRIMARY KEY,
+            customer_id VARCHAR(50) NOT NULL,
+            order_status VARCHAR(30) NOT NULL,
+            order_purchase_timestamp TIMESTAMP NOT NULL,
+            order_approved_at TIMESTAMP,
+            order_delivered_carrier_date TIMESTAMP,
+            order_delivered_customer_date TIMESTAMP,
+            order_estimated_delivery_date TIMESTAMP NOT NULL,
+            CONSTRAINT fk_orders_customers
+                FOREIGN KEY (customer_id)
+                REFERENCES clean.customers(customer_id)
+        )
+        """
+    )
+
+    with engine.begin() as connection:
+        connection.execute(query)
+
+    print("Created clean.orders table.")
+   
+    
+def create_clean_order_items(engine):
+    """Create the clean order_items table."""
+    query = text(
+        """
+        CREATE TABLE IF NOT EXISTS clean.order_items (
+            order_id VARCHAR(50) NOT NULL,
+            order_item_id INTEGER NOT NULL,
+            product_id VARCHAR(50) NOT NULL,
+            seller_id VARCHAR(50) NOT NULL,
+            shipping_limit_date TIMESTAMP NOT NULL,
+            price NUMERIC(10, 2) NOT NULL,
+            freight_value NUMERIC(10, 2) NOT NULL,
+
+            CONSTRAINT pk_order_items
+                PRIMARY KEY (order_id, order_item_id),
+
+            CONSTRAINT fk_order_items_orders
+                FOREIGN KEY (order_id)
+                REFERENCES clean.orders(order_id),
+
+            CONSTRAINT fk_order_items_products
+                FOREIGN KEY (product_id)
+                REFERENCES clean.products(product_id),
+
+            CONSTRAINT fk_order_items_sellers
+                FOREIGN KEY (seller_id)
+                REFERENCES clean.sellers(seller_id),
+
+            CONSTRAINT chk_order_items_price
+                CHECK (price >= 0),
+
+            CONSTRAINT chk_order_items_freight
+                CHECK (freight_value >= 0)
+        )
+        """
+    )
+
+    with engine.begin() as connection:
+        connection.execute(query)
+
+    print("Created clean.order_items table.")
+    
+def create_clean_order_payments(engine):
+    """Create the clean order payments table."""
+
+    query = text(
+        """
+        CREATE TABLE IF NOT EXISTS clean.order_payments (
+            order_id VARCHAR(50) NOT NULL,
+            payment_sequential INTEGER NOT NULL,
+            payment_type VARCHAR(30) NOT NULL,
+            payment_installments INTEGER NOT NULL,
+            payment_value NUMERIC(10, 2) NOT NULL,
+
+            CONSTRAINT pk_order_payments
+                PRIMARY KEY (order_id, payment_sequential),
+
+            CONSTRAINT fk_order_payments_orders
+                FOREIGN KEY (order_id)
+                REFERENCES clean.orders(order_id),
+
+            CONSTRAINT chk_order_payments_value
+                CHECK (payment_value >= 0)
+        )
+        """
+    )
+
+    with engine.begin() as connection:
+        connection.execute(query)
+
+    print("Created clean.order_payments table.")
+    
+def create_clean_order_reviews(engine):
+    """Create the clean order reviews table."""
+
+    query = text(
+        """
+        CREATE TABLE IF NOT EXISTS clean.order_reviews (
+            review_id VARCHAR(50) NOT NULL,
+            order_id VARCHAR(50) NOT NULL,
+            review_score INTEGER NOT NULL,
+            review_comment_title TEXT,
+            review_comment_message TEXT,
+            review_creation_date TIMESTAMP NOT NULL,
+            review_answer_timestamp TIMESTAMP NOT NULL,
+
+            CONSTRAINT pk_order_reviews
+                PRIMARY KEY (review_id, order_id),
+
+            CONSTRAINT fk_order_reviews_orders
+                FOREIGN KEY (order_id)
+                REFERENCES clean.orders(order_id),
+
+            CONSTRAINT chk_order_reviews_score
+                CHECK (review_score BETWEEN 1 AND 5)
+        )
+        """
+    )
+
+    with engine.begin() as connection:
+        connection.execute(query)
+
+    print("Created clean.order_reviews table.")
 
 def load_clean_products(engine):
     """Load products with cleaned values and appropriate data types."""
@@ -322,6 +452,7 @@ def load_clean_category_translation(engine):
     
 def load_clean_geolocation(engine):
     """Load geolocation records without exact duplicates."""
+
     query = text(
         """
         INSERT INTO clean.geolocation (
@@ -332,17 +463,31 @@ def load_clean_geolocation(engine):
             geolocation_state
         )
         SELECT DISTINCT
-            TRIM(geolocation_zip_code_prefix),
-            TRIM(geolocation_lat)::NUMERIC,
-            TRIM(geolocation_lng)::NUMERIC,
-            TRIM(geolocation_city),
-            TRIM(geolocation_state)
-        FROM staging.geolocation
-        WHERE NULLIF(TRIM(geolocation_zip_code_prefix), '') IS NOT NULL
-          AND NULLIF(TRIM(geolocation_lat), '') IS NOT NULL
-          AND NULLIF(TRIM(geolocation_lng), '') IS NOT NULL
-          AND NULLIF(TRIM(geolocation_city), '') IS NOT NULL
-          AND NULLIF(TRIM(geolocation_state), '') IS NOT NULL
+            TRIM(s.geolocation_zip_code_prefix),
+            TRIM(s.geolocation_lat)::NUMERIC,
+            TRIM(s.geolocation_lng)::NUMERIC,
+            TRIM(s.geolocation_city),
+            TRIM(s.geolocation_state)
+        FROM staging.geolocation s
+        WHERE NULLIF(TRIM(s.geolocation_zip_code_prefix), '') IS NOT NULL
+          AND NULLIF(TRIM(s.geolocation_lat), '') IS NOT NULL
+          AND NULLIF(TRIM(s.geolocation_lng), '') IS NOT NULL
+          AND NULLIF(TRIM(s.geolocation_city), '') IS NOT NULL
+          AND NULLIF(TRIM(s.geolocation_state), '') IS NOT NULL
+          AND NOT EXISTS (
+              SELECT 1
+              FROM clean.geolocation c
+              WHERE c.geolocation_zip_code_prefix =
+                    TRIM(s.geolocation_zip_code_prefix)
+                AND c.geolocation_lat =
+                    TRIM(s.geolocation_lat)::NUMERIC
+                AND c.geolocation_lng =
+                    TRIM(s.geolocation_lng)::NUMERIC
+                AND c.geolocation_city =
+                    TRIM(s.geolocation_city)
+                AND c.geolocation_state =
+                    TRIM(s.geolocation_state)
+          )
         """
     )
 
@@ -354,6 +499,139 @@ def load_clean_geolocation(engine):
         "into clean.geolocation."
     )
     
+def load_clean_orders(engine):
+    """Load orders into the clean schema."""
+    query = text(
+        """
+        INSERT INTO clean.orders (
+            order_id,
+            customer_id,
+            order_status,
+            order_purchase_timestamp,
+            order_approved_at,
+            order_delivered_carrier_date,
+            order_delivered_customer_date,
+            order_estimated_delivery_date
+        )
+        SELECT
+            TRIM(order_id),
+            TRIM(customer_id),
+            TRIM(order_status),
+            NULLIF(TRIM(order_purchase_timestamp), '')::TIMESTAMP,
+            NULLIF(TRIM(order_approved_at), '')::TIMESTAMP,
+            NULLIF(TRIM(order_delivered_carrier_date), '')::TIMESTAMP,
+            NULLIF(TRIM(order_delivered_customer_date), '')::TIMESTAMP,
+            NULLIF(TRIM(order_estimated_delivery_date), '')::TIMESTAMP
+        FROM staging.orders
+        ON CONFLICT (order_id) DO NOTHING
+        """
+    )
+
+    with engine.begin() as connection:
+        result = connection.execute(query)
+
+    print(f"Loaded {result.rowcount} orders into clean.orders.")
+    
+def load_clean_order_items(engine):
+    """Load order items into the clean schema."""
+    query = text(
+        """
+        INSERT INTO clean.order_items (
+            order_id,
+            order_item_id,
+            product_id,
+            seller_id,
+            shipping_limit_date,
+            price,
+            freight_value
+        )
+        SELECT
+            TRIM(order_id),
+            TRIM(order_item_id)::INTEGER,
+            TRIM(product_id),
+            TRIM(seller_id),
+            TRIM(shipping_limit_date)::TIMESTAMP,
+            TRIM(price)::NUMERIC(10, 2),
+            TRIM(freight_value)::NUMERIC(10, 2)
+        FROM staging.order_items
+        ON CONFLICT (order_id, order_item_id) DO NOTHING
+        """
+    )
+
+    with engine.begin() as connection:
+        result = connection.execute(query)
+
+    print(
+        f"Loaded {result.rowcount} order items "
+        "into clean.order_items."
+    )    
+
+def load_clean_order_payments(engine):
+    """Load order payments into the clean schema."""
+
+    query = text(
+        """
+        INSERT INTO clean.order_payments (
+            order_id,
+            payment_sequential,
+            payment_type,
+            payment_installments,
+            payment_value
+        )
+        SELECT
+            TRIM(order_id),
+            TRIM(payment_sequential)::INTEGER,
+            TRIM(payment_type),
+            TRIM(payment_installments)::INTEGER,
+            TRIM(payment_value)::NUMERIC(10, 2)
+        FROM staging.order_payments
+        ON CONFLICT (order_id, payment_sequential) DO NOTHING
+        """
+    )
+
+    with engine.begin() as connection:
+        result = connection.execute(query)
+
+    print(
+        f"Loaded {result.rowcount} payments "
+        "into clean.order_payments."
+    )
+    
+def load_clean_order_reviews(engine):
+    """Load order reviews into the clean schema."""
+
+    query = text(
+        """
+        INSERT INTO clean.order_reviews (
+            review_id,
+            order_id,
+            review_score,
+            review_comment_title,
+            review_comment_message,
+            review_creation_date,
+            review_answer_timestamp
+        )
+        SELECT
+            TRIM(review_id),
+            TRIM(order_id),
+            TRIM(review_score)::INTEGER,
+            NULLIF(TRIM(review_comment_title), ''),
+            NULLIF(TRIM(review_comment_message), ''),
+            TRIM(review_creation_date)::TIMESTAMP,
+            TRIM(review_answer_timestamp)::TIMESTAMP
+        FROM staging.order_reviews
+        ON CONFLICT (review_id, order_id) DO NOTHING
+        """
+    )
+
+    with engine.begin() as connection:
+        result = connection.execute(query)
+
+    print(
+        f"Loaded {result.rowcount} reviews "
+        "into clean.order_reviews."
+    )
+
 def main():
     """Run the staging transformation preparation checks."""
     engine = create_db_engine()
@@ -367,11 +645,19 @@ def main():
         create_clean_sellers(engine)
         create_clean_category_translation(engine)
         create_clean_geolocation(engine)
+        create_clean_orders(engine)
+        create_clean_order_items(engine)
+        create_clean_order_payments(engine)
+        create_clean_order_reviews(engine)
         load_clean_customers(engine)
         load_clean_products(engine)
         load_clean_sellers(engine)
         load_clean_category_translation(engine)
         load_clean_geolocation(engine)
+        load_clean_orders(engine)
+        load_clean_order_items(engine)
+        load_clean_order_payments(engine)
+        load_clean_order_reviews(engine)
         print("\nStaging preparation checks completed successfully.")
 
     finally:

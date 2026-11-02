@@ -12,6 +12,15 @@ customer_state length validated.
 Source-to-clean value consistency validated.
 Original staging data preserved.
 
+#### Customers
+- Created a typed `clean.customers` table with a primary key.
+- Preserved all 99,441 customer records.
+- Validated customer ID completeness and uniqueness.
+- Preserved ZIP code prefixes as VARCHAR to retain leading zeros.
+- Validated state code format (2 characters).
+- Verified source-to-clean value consistency.
+- Preserved all original customer records.
+
 #### Products
 - Created a typed `clean.products` table.
 - Converted numeric attributes from TEXT to INTEGER and NUMERIC.
@@ -38,5 +47,55 @@ Original staging data preserved.
 - Verified source-to-clean value consistency.
 - Identified two product categories without English translations.
 - Preserved untranslated categories in the products dataset.
+
+#### Geolocation
+- Created a typed `clean.geolocation` table.
+- Removed exact duplicate records while preserving distinct geographic locations.
+- Preserved all 738,332 unique geolocation records.
+- Used unrestricted NUMERIC precision to avoid losing coordinate precision.
+- Validated latitude and longitude geographic ranges.
+- Validated ZIP code and state code formats.
+- Verified source-to-clean consistency.
+
+#### Orders
+- Created a typed `clean.orders` table with primary and foreign key constraints.
+- Converted order timestamps from text to TIMESTAMP.
+- Preserved missing timestamps as NULL values.
+- Validated order ID uniqueness and customer referential integrity.
+- Identified 166 cases where carrier delivery precedes purchase and 23 cases where customer delivery precedes carrier delivery.
+- Preserved original timestamps without applying arbitrary corrections.
+- Verified source-to-clean consistency.
+
+#### Order Items
+- Created a typed `clean.order_items` table with a composite primary key.
+- Converted item identifiers to INTEGER and monetary values to NUMERIC(10, 2).
+- Converted shipping limit dates to TIMESTAMP.
+- Enforced foreign key relationships with orders, products, and sellers.
+- Validated data completeness, uniqueness, and non-negative monetary values.
+- Preserved 383 records with zero freight costs.
+- Verified source-to-clean consistency.
+
+##### Order Payments
+
+- Created a typed `clean.order_payments` table with a composite primary key.
+- Converted payment identifiers and installment counts to INTEGER.
+- Converted payment values to NUMERIC(10, 2).
+- Enforced foreign key relationship with orders.
+- Validated payment data completeness and uniqueness.
+- Enforced non-negative payment values.
+- Preserved 9 records with zero payment values and 2 records with zero installments.
+- Verified source-to-clean consistency.
+
+##### Order Reviews
+
+- Created a typed `clean.order_reviews` table with a composite primary key.
+- Converted review scores to INTEGER and review timestamps to TIMESTAMP.
+- Converted empty comment fields to NULL while preserving missing values.
+- Enforced foreign key relationship with orders.
+- Validated review score range (1?5).
+- Validated review and order identifier uniqueness.
+- Verified chronological consistency between review creation and answer timestamps.
+- Verified source-to-clean value consistency.
+- Preserved all 99,224 review records.
 
 Use of "Brazilian E-Commerce Public Dataset by Olist" raw data
