@@ -4,13 +4,15 @@ This project uses the [Olist Brazilian E-Commerce Public Dataset](https://www.ka
 
 End-to-End E-commerce Data &amp; AI Platform — Built a production-style data platform implementing automated ingestion, data quality validation, PostgreSQL dimensional modelling, SQL analytics, BI reporting and machine-learning-based business prediction, with API serving, containerization and CI/CD.
 
-Data Quaty and transformation:
+Data Quality and transformation:
 Typed clean table created for customers.
 Required-field completeness validated.
 customer_id uniqueness validated.
 customer_state length validated.
 Source-to-clean value consistency validated.
 Original staging data preserved.
+
+## Clean Tables
 
 #### Customers
 - Created a typed `clean.customers` table with a primary key.
@@ -97,5 +99,58 @@ Original staging data preserved.
 - Verified chronological consistency between review creation and answer timestamps.
 - Verified source-to-clean value consistency.
 - Preserved all 99,224 review records.
+
+## Analytics Layer
+
+Implemented a dimensional data model in PostgreSQL using a Fact Constellation Schema, with multiple fact tables sharing common dimensions.
+
+### Dimension Tables
+
+#### Customers (`analytics.dim_customers`)
+- Created a customer dimension containing all 99,441 customer records.
+- Defined `customer_id` as the primary key.
+- Validated record counts and consistency against the clean layer.
+
+#### Products (`analytics.dim_products`)
+- Created a product dimension containing all 32,951 product records.
+- Enriched product categories using the category translation table.
+- Preserved product categories without available English translations.
+- Validated record counts and consistency against the clean layer.
+
+#### Sellers (`analytics.dim_sellers`)
+- Created a seller dimension containing all 3,095 seller records.
+- Defined `seller_id` as the primary key.
+- Validated record counts and consistency against the clean layer.
+
+#### Date (`analytics.dim_date`)
+- Created a date dimension covering the period from 2016-09-04 to 2018-10-17.
+- Generated a unique integer date key in YYYYMMDD format.
+- Included calendar attributes for time-based analysis.
+- Validated date range and key uniqueness.
+
+### Fact Tables
+
+#### Order Items (`analytics.fact_order_items`)
+- Created a fact table with one row per order item.
+- Preserved all 112,650 order item records.
+- Included product, seller, customer, order date and order status attributes.
+- Linked the fact table to the relevant dimension tables.
+- Validated record counts and referential integrity.
+
+#### Order Payments (`analytics.fact_order_payments`)
+- Created a fact table with one row per payment sequence within an order.
+- Preserved all 103,886 payment records.
+- Included customer, order date and order status attributes.
+- Linked the fact table to the relevant dimension tables.
+- Validated record counts and referential integrity.
+
+#### Order Reviews (`analytics.fact_order_reviews`)
+- Created a fact table with one row per review and order combination.
+- Preserved all 99,224 review records.
+- Included customer, order date, review creation date and order status attributes.
+- Implemented separate date keys for order purchase and review creation dates.
+- Linked the fact table to the relevant dimension tables.
+- Validated record counts and referential integrity.
+
 
 Use of "Brazilian E-Commerce Public Dataset by Olist" raw data
