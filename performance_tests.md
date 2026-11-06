@@ -232,3 +232,54 @@ They may be affected by:
 - PostgreSQL query planner decisions.
 
 The results should therefore not be interpreted as controlled benchmark measurements.
+
+## 3. Data Consistency Validation ? Order Items vs Payments
+
+A consistency check was performed to compare the total order value against the total payment value for each order.
+
+The comparison used:
+
+- **Order value:** Sum of product prices and freight values from `clean.order_items`.
+- **Payment value:** Sum of payment values from `clean.order_payments`.
+- **Tolerance:** ¤0.01.
+
+### Results
+
+| Metric | Result |
+|---|---:|
+| Orders compared | 98,665 |
+| Orders with mismatched amounts | 303 |
+| Orders with matching amounts | 98,362 |
+| Mismatch rate | 0.31% |
+
+### Investigation findings
+
+Further investigation of the 303 mismatched orders revealed:
+
+- 299 mismatches were associated with delivered orders.
+- 2 mismatches were associated with shipped orders.
+- 2 mismatches were associated with canceled orders.
+- 275 mismatches involved credit card payments.
+- Mismatches were observed across different payment installment counts.
+
+The largest identified discrepancy was ¤182.81.
+
+### Source-to-Clean Validation
+
+The mismatched orders were also checked against the original staging tables.
+
+| Validation | Result |
+|---|---:|
+| Mismatched orders checked | 303 |
+| Item transformation differences | 0 |
+| Payment transformation differences | 0 |
+
+All 303 discrepancies were already present in the original source data. No discrepancies were introduced by the cleaning or transformation processes.
+
+### Conclusion
+
+The identified differences are documented as source-data consistency findings rather than ETL transformation errors.
+
+The original values were preserved without modification. No records were excluded or adjusted solely to force agreement between order values and payment values.
+
+Further investigation would be required to establish the underlying business reason for these discrepancies.
