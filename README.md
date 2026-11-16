@@ -154,3 +154,25 @@ Implemented a dimensional data model in PostgreSQL using a Fact Constellation Sc
 
 
 Use of "Brazilian E-Commerce Public Dataset by Olist" raw data
+
+
+## Power BI Dashboard
+
+An interactive Power BI dashboard connected to the PostgreSQL analytics warehouse, providing insights into revenue, sales performance, customers and order delivery.
+
+### Executive Overview
+
+![Executive Overview](docs/power_bi_images/executive_overview_power_bi_report.png)
+
+### Product & Seller Performance
+
+![Product & Seller Performance](docs/power_bi_images/product_seller_performance_power_bi_report.png)
+
+### Customer & Order Insights
+
+![Customer & Order Insights](docs/power_bi_images/customer_order_insights_power_bi_report.png)
+
+### Dashboard Files
+
+- [Power BI Report (.pbix)](docs/Olist_Ecommerce_Analytics_Dashboard.pbix)
+- [Dashboard Documentation](docs/power_bi_dashboard.md)
