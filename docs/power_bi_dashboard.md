@@ -350,3 +350,14 @@ The validation process covered the main KPIs and visualizations across all three
 The dashboard was also tested using the Year and Order Status slicers to verify that KPIs and visualizations respond correctly to filter selections.
 
 Special attention was given to filter interactions and calculations across fact tables with different levels of granularity.
+
+## Dashboard Screenshots
+
+### 1. Executive Overview
+![Executive Overview](power_bi_images/executive_overview_power_bi_report.png)
+
+### 2. Product & Seller Performance
+![Product & Seller Performance](power_bi_images/product_seller_performance_power_bi_report.png)
+
+### 3. Customer & Order Insights
+![Customer & Order Insights](power_bi_images/customer_order_insights_power_bi_report.png)
