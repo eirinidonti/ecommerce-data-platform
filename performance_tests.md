@@ -241,7 +241,7 @@ The comparison used:
 
 - **Order value:** Sum of product prices and freight values from `clean.order_items`.
 - **Payment value:** Sum of payment values from `clean.order_payments`.
-- **Tolerance:** ¤0.01.
+- **Tolerance:** 0.01 EUR.
 
 ### Results
 
@@ -262,7 +262,7 @@ Further investigation of the 303 mismatched orders revealed:
 - 275 mismatches involved credit card payments.
 - Mismatches were observed across different payment installment counts.
 
-The largest identified discrepancy was ¤182.81.
+The largest identified discrepancy was 182.81 EUR.
 
 ### Source-to-Clean Validation
 
