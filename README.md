@@ -2,6 +2,8 @@
 
 This project uses the [Olist Brazilian E-Commerce Public Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), a public dataset containing approximately 100,000 e-commerce orders from Brazil.
 
+## About
+
 E-commerce Data & AI Platform. A production-style data platform implementing automated ingestion, data quality validation, PostgreSQL dimensional modelling, SQL analytics, BI reporting and machine-learning-based business prediction, with API serving, containerization and CI/CD.
 
 ## Clean Tables
