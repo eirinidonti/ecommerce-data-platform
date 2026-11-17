@@ -6,6 +6,18 @@ This project uses the [Olist Brazilian E-Commerce Public Dataset](https://www.ka
 
 An end-to-end E-commerce Data Engineering Platform built using the Olist Brazilian E-Commerce Public Dataset. The project implements automated data ingestion, data quality validation, data cleaning and transformation, PostgreSQL dimensional modelling, SQL analytics and interactive Power BI reporting.
 
+## Architecture
+
+The project follows an end-to-end data engineering workflow, transforming raw e-commerce data into structured, analytics-ready datasets.
+
+| Layer | Description |
+|---|---|
+| **Source Data** | Olist Brazilian E-Commerce Public Dataset |
+| **Staging** | Raw data ingestion into PostgreSQL |
+| **Clean** | Data cleaning, type standardization and validation |
+| **Analytics** | Dimensional data warehouse using a Fact Constellation Schema |
+| **Visualization** | Interactive Power BI dashboards connected to PostgreSQL |
+
 ## Data Cleaning & Transformation
 
 ### Customers
@@ -94,9 +106,9 @@ An end-to-end E-commerce Data Engineering Platform built using the Olist Brazili
 - Verified source-to-clean value consistency.
 - Preserved all 99,224 review records.
 
-## Analytics Layer
+## Data Warehouse & Analytics Layer
 
-Implemented a dimensional data model in PostgreSQL using a Fact Constellation Schema, with multiple fact tables sharing common dimensions.
+Built a PostgreSQL dimensional data warehouse on top of the clean layer, using a Fact Constellation Schema with multiple fact tables sharing common dimensions. The analytics layer provides a structured foundation for SQL-based analysis and Power BI reporting.
 
 ### Dimension Tables
 
@@ -146,13 +158,11 @@ Implemented a dimensional data model in PostgreSQL using a Fact Constellation Sc
 - Linked the fact table to the relevant dimension tables.
 - Validated record counts and referential integrity.
 
-
-Use of "Brazilian E-Commerce Public Dataset by Olist" raw data
-
-
 ## Power BI Dashboard
 
-An interactive Power BI dashboard connected to the PostgreSQL analytics warehouse, providing insights into revenue, sales performance, customers and order delivery.
+An interactive Power BI dashboard connected to the PostgreSQL analytics warehouse, built on top of the processed Olist dataset through a structured data pipeline. It provides insights into revenue, sales performance, products, sellers, customer behavior and order delivery.
+- [Power BI Report (.pbix)](docs/Olist_Ecommerce_Analytics_Dashboard.pbix)
+- [Dashboard Documentation](docs/power_bi_dashboard.md)
 
 ### Executive Overview
 
@@ -166,7 +176,4 @@ An interactive Power BI dashboard connected to the PostgreSQL analytics warehous
 
 ![Customer & Order Insights](docs/power_bi_images/customer_order_insights_power_bi_report.png)
 
-### Dashboard Files
 
-- [Power BI Report (.pbix)](docs/Olist_Ecommerce_Analytics_Dashboard.pbix)
-- [Dashboard Documentation](docs/power_bi_dashboard.md)
