@@ -233,7 +233,7 @@ They may be affected by:
 
 The results should therefore not be interpreted as controlled benchmark measurements.
 
-## 3. Data Consistency Validation ? Order Items vs Payments
+## 9. Data Consistency Validation | Order Items vs Payments
 
 A consistency check was performed to compare the total order value against the total payment value for each order.
 
