@@ -279,7 +279,5 @@ All 303 discrepancies were already present in the original source data. No discr
 ### Conclusion
 
 The identified differences are documented as source-data consistency findings rather than ETL transformation errors.
-
 The original values were preserved without modification. No records were excluded or adjusted solely to force agreement between order values and payment values.
-
 Further investigation would be required to establish the underlying business reason for these discrepancies.
