@@ -4,7 +4,7 @@ This project uses the [Olist Brazilian E-Commerce Public Dataset](https://www.ka
 
 ## About
 
-E-commerce Data & AI Platform. A production-style data platform implementing automated ingestion, data quality validation, PostgreSQL dimensional modelling, SQL analytics, BI reporting and machine-learning-based business prediction, with API serving, containerization and CI/CD.
+An end-to-end E-commerce Data Engineering Platform built using the Olist Brazilian E-Commerce Public Dataset. The project implements automated data ingestion, data quality validation, data cleaning and transformation, PostgreSQL dimensional modelling, SQL analytics and interactive Power BI reporting.
 
 ## Clean Tables
 
