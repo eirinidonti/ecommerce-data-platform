@@ -6,6 +6,16 @@ This project uses the [Olist Brazilian E-Commerce Public Dataset](https://www.ka
 
 An end-to-end E-commerce Data Engineering Platform built using the Olist Brazilian E-Commerce Public Dataset. The project implements automated data ingestion, data quality validation, data cleaning and transformation, PostgreSQL dimensional modelling, SQL analytics and interactive Power BI reporting.
 
+## Tech Stack
+
+| Category | Technologies |
+|---|---|
+| **Programming & Data Processing** | Python, SQL, pandas |
+| **Database & Data Warehousing** | PostgreSQL, SQLAlchemy |
+| **Business Intelligence** | Power BI |
+| **Machine Learning** | scikit-learn |
+| **Development & Version Control** | Git, GitHub, uv, VS Code |
+
 ## Architecture
 
 The project follows an end-to-end data engineering workflow, transforming raw e-commerce data into structured, analytics-ready datasets.
