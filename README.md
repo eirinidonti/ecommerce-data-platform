@@ -88,7 +88,7 @@ An end-to-end E-commerce Data Engineering Platform built using the Olist Brazili
 - Converted review scores to INTEGER and review timestamps to TIMESTAMP.
 - Converted empty comment fields to NULL while preserving missing values.
 - Enforced foreign key relationship with orders.
-- Validated review score range (1?5).
+- Validated review score range (1-5).
 - Validated review and order identifier uniqueness.
 - Verified chronological consistency between review creation and answer timestamps.
 - Verified source-to-clean value consistency.
