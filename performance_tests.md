@@ -50,7 +50,7 @@ The following unique indexes were created automatically or explicitly to enforce
 
 ### 2.2 Foreign Key Indexes
 
-The following indexes were created on foreign key columns in the analytics schema to support joins and filtering operations.
+The following indexes were created explicitly on foreign key columns in the analytics schema to improve join and filtering performance. These indexes were defined separately from the foreign key constraints, as PostgreSQL does not automatically create indexes on referencing columns.
 
 | Index | Column(s) | Purpose |
 |---|---|---|
@@ -278,6 +278,8 @@ All 303 discrepancies were already present in the original source data. No discr
 
 ### Conclusion
 
-The identified differences are documented as source-data consistency findings rather than ETL transformation errors.
-The original values were preserved without modification. No records were excluded or adjusted solely to force agreement between order values and payment values.
-Further investigation would be required to establish the underlying business reason for these discrepancies.
+### Conclusion
+
+The investigation confirmed that all 303 amount discrepancies were already present in the original source data and were not introduced by the ETL process.
+Source-to-clean validation confirmed that no differences were introduced during item or payment transformations. The original source values were preserved without modification, and no records were excluded or adjusted to force agreement between order values and payment values.
+These discrepancies are therefore documented as source-data consistency findings rather than ETL transformation errors. Further investigation would be required to determine their underlying business causes.
