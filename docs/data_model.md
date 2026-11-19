@@ -128,42 +128,59 @@ This is the main fact table for item-level commercial analysis.
 
 | Column | Key | Description |
 |---|---|---|
-| payment_key | PK | Surrogate warehouse key |
-| order_id | | Source order identifier |
-| payment_sequential | | Payment sequence within an order |
+| order_id | PK (composite) | Source order identifier |
+| payment_sequential | PK (composite) | Payment sequence within an order |
 | payment_type | | Payment method |
 | payment_installments | | Number of installments |
 | payment_value | | Payment amount |
+| customer_id | | FK | | References dim_customers |
+| order_purchase_date_key | | FK | | References dim_date |
+| order_status | | Order status |
 
 Payments are kept at their natural grain because an order may contain multiple payment records.
 
-### fact_reviews
+**Uniqueness constraint:** The combination of order_id and payment_sequential forms the composite primary key.
+
+### fact_order_reviews
 
 **Grain:** One row per review record.
 
 | Column | Key | Description |
 |---|---|---|
-| review_key | PK | Surrogate warehouse key |
-| review_id | Business key | Source review identifier |
-| order_id | | Source order identifier |
+| review_id | PK (composite) | Source review identifier |
+| order_id | PK (composite) | Source order identifier |
 | review_score | | Review score |
+| review_comment_title |  | Review comment tittle |
+| review_comment_message |  | Review comment message |
+| review_creation_date | | Review creation timestamp |
+| review_answer_timestamp | | Review answer timestamp |
+| customer_id | FK | References `dim_customers` |
+| order_purchase_date_key | FK | References `dim_date` |
+| order_status | | Order status |
 | review_creation_date_key | FK | References `dim_date` |
-| review_answer_date_key | FK | References `dim_date` |
 
 Reviews are kept at their natural grain because an order may contain multiple review records.
 
+**Uniqueness constraint:** The combination of review_id and order_id forms the composite primary key.
+
 ## Key Relationships
 
-- `dim_customer` -> `fact_orders`: one-to-many
-- `dim_customer` -> `fact_order_items`: one-to-many
-- `dim_product` -> `fact_order_items`: one-to-many
-- `dim_seller` -> `fact_order_items`: one-to-many
+- `dim_customers` -> `fact_orders_items`: one-to-many
+- `dim_customers` -> `fact_order_payments`: one-to-many
+- `dim_customers` -> `fact_order_reviews`: one-to-many
+- `dim_products` -> `fact_order_items`: one-to-many
+- `dim_sellers` -> `fact_order_items`: one-to-many
 - `dim_date` -> `fact_orders`: one-to-many
 - `dim_date` -> `fact_order_items`: one-to-many
-- `dim_date` -> `fact_reviews`: one-to-many
+- `dim_date` -> `fact_order_payments`: one-to-many
+- `dim_date` -> `fact_order_reviews`: one-to-many
+- `dim_order_status` -> `fact_order_payments`: one-to-many
+- `dim_order_status` -> `fact_order_items`: one-to-many
 
 The `customer_key` in `fact_order_items` is derived through the relationship between the source order items and the corresponding order, which identifies the customer.
 
 The date dimension supports time-based analysis across different business processes. Separate date keys are used for different date roles where applicable, such as order purchase date and review creation or answer date.
+
+Some fact table columns, such as customer_id in fact_orders and order_status in fact_order_payments and fact_order_reviews, are retained as attributes but do not have declared foreign key constraints in the current schema.
 
 The payment and review tables retain their own grain. Measures from different fact tables should not be joined directly without considering their granularity, as this can multiply rows and lead to double-counting.
