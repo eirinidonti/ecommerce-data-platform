@@ -96,8 +96,8 @@ This separation prevents double-counting when analysing orders, items, payments 
 | order_delivered_customer_date | | Customer delivery timestamp |
 | order_estimated_delivery_date | | Estimated delivery date |
 | purchase_date_key | FK | References dim_date |
-| delivery_days | | | | Delivery duration in days |
-| is_late_delivery | | | | Indicates whether the order was delivered late |
+| delivery_days | | Delivery duration in days |
+| is_late_delivery | | Indicates whether the order was delivered late |
 
 This table supports order-level metrics such as order volume, cancellation rate and delivery performance.
 
@@ -133,8 +133,8 @@ This is the main fact table for item-level commercial analysis.
 | payment_type | | Payment method |
 | payment_installments | | Number of installments |
 | payment_value | | Payment amount |
-| customer_id | | FK | | References dim_customers |
-| order_purchase_date_key | | FK | | References dim_date |
+| customer_id | FK | References dim_customers |
+| order_purchase_date_key | FK | References dim_date |
 | order_status | | Order status |
 
 Payments are kept at their natural grain because an order may contain multiple payment records.
