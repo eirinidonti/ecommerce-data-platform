@@ -95,7 +95,7 @@ This separation prevents double-counting when analysing orders, items, payments 
 | order_purchase_timestamp | | Order purchase timestamp |
 | order_delivered_customer_date | | Customer delivery timestamp |
 | order_estimated_delivery_date | | Estimated delivery date |
-| purchase_date_key | | FK | | References dim_date |
+| purchase_date_key | FK | References dim_date |
 | delivery_days | | | | Delivery duration in days |
 | is_late_delivery | | | | Indicates whether the order was delivered late |
 
