@@ -8,55 +8,52 @@ The model separates business processes according to their natural grain:
 
 - `fact_orders`: one row per order
 - `fact_order_items`: one row per item within an order
-- `fact_payments`: one row per payment record
-- `fact_reviews`: one row per review record
+- `fact_order_payments`: one row per payment record
+- `fact_order_reviews`: one row per review record
 
 This separation prevents double-counting when analysing orders, items, payments and reviews.
 
 ## Dimensions
 
-### dim_customer
+### dim_customers
 
-**Grain:** One row per `customer_id` record.
+**Grain:** One row per `customer_id`.
 
 | Column | Key | Description |
 |---|---|---|
-| customer_key | PK | Surrogate warehouse key |
-| customer_id | Business key | Source customer record identifier |
+| customer_id | PK | Source customer record identifier |
 | customer_unique_id | | Identifier representing the real customer |
-| zip_code_prefix | | Customer ZIP code prefix |
-| city | | Customer city |
-| state | | Customer state |
+| customer_zip_code_prefix | | Customer ZIP code prefix |
+| customer_city | | Customer city |
+| customer_state | | Customer state |
 
-### dim_product
+### dim_products
 
-**Grain:** One row per product.
-
-| Column | Key | Description |
-|---|---|---|
-| product_key | PK | Surrogate warehouse key |
-| product_id | Business key | Source product identifier |
-| category_name | | Original product category |
-| category_name_en | | English product category |
-| name_length | | Product name length |
-| description_length | | Product description length |
-| photos_qty | | Number of product photos |
-| weight_g | | Product weight in grams |
-| length_cm | | Product length |
-| height_cm | | Product height |
-| width_cm | | Product width |
-
-### dim_seller
-
-**Grain:** One row per seller.
+**Grain:** One row per `product_id`.
 
 | Column | Key | Description |
 |---|---|---|
-| seller_key | PK | Surrogate warehouse key |
-| seller_id | Business key | Source seller identifier |
-| zip_code_prefix | | Seller ZIP code prefix |
-| city | | Seller city |
-| state | | Seller state |
+| product_id | PK | Source product identifier |
+| product_category_name | | Original product category |
+| product_category_name_english | | English product category |
+| product_name_lenght | | Product name length |
+| product_description_lenght | | Product description length |
+| product_photos_qty | | Number of product photos |
+| product_weight_g | | Product weight in grams |
+| product_length_cm | | Product length |
+| product_height_cm | | Product height |
+| product_width_cm | | Product width |
+
+### dim_sellers
+
+**Grain:** One row per `seller_id`.
+
+| Column | Key | Description |
+|---|---|---|
+| seller_id | PK | Source seller identifier |
+| seller_zip_code_prefix | | Seller ZIP code prefix |
+| seller_city | | Seller city |
+| seller_state | | Seller state |
 
 ### dim_date
 
@@ -64,15 +61,25 @@ This separation prevents double-counting when analysing orders, items, payments 
 
 | Column | Key | Description |
 |---|---|---|
-| date_key | PK | Surrogate date key |
+| date_key | PK | Date identifier |
 | full_date | | Calendar date |
 | year | | Year |
 | quarter | | Quarter |
 | month | | Month |
 | month_name | | Month name |
-| week | | Week number |
 | day | | Day of month |
 | day_of_week | | Day of week |
+| day_name | | Day name |
+| week_of_year | |Week number of the year|
+|is_weekend | |Indicates whether the date falls on a weekend|
+
+### dim_order_status
+
+**Grain:** One row per distinct order status.
+
+| Column | Key | Description |
+|---|---|---|
+| order_status | PK | Order status identifier |
 
 ## Fact Tables
 
@@ -83,14 +90,14 @@ This separation prevents double-counting when analysing orders, items, payments 
 | Column | Key | Description |
 |---|---|---|
 | order_id | PK | Source order identifier |
-| customer_key | FK | References `dim_customer` |
-| order_date_key | FK | References `dim_date` |
-| order_status | | Order status |
+| customer_id |  | Source customer identifier |
+| order_status | FK | References dim_order_status |
 | order_purchase_timestamp | | Order purchase timestamp |
-| order_approved_at | | Order approval timestamp |
-| order_delivered_carrier_date | | Carrier delivery timestamp |
 | order_delivered_customer_date | | Customer delivery timestamp |
 | order_estimated_delivery_date | | Estimated delivery date |
+| purchase_date_key | | FK | | References dim_date |
+| delivery_days | | | | Delivery duration in days |
+| is_late_delivery | | | | Indicates whether the order was delivered late |
 
 This table supports order-level metrics such as order volume, cancellation rate and delivery performance.
 
@@ -100,21 +107,22 @@ This table supports order-level metrics such as order volume, cancellation rate 
 
 | Column | Key | Description |
 |---|---|---|
-| order_item_key | PK | Surrogate warehouse key |
-| order_id | | Source order identifier |
-| customer_key | FK | References `dim_customer` |
-| product_key | FK | References `dim_product` |
-| seller_key | FK | References `dim_seller` |
-| order_date_key | FK | References `dim_date` |
-| order_item_id | | Source item sequence within an order |
+| order_id | PK (composite) | Source order identifier |
+| order_item_id | | PK (composite) | | Source item sequence within an order |
+| product_id | | FK | | References dim_products |
+| seller_id | | FK | | References dim_sellers |
 | shipping_limit_date | | Shipping limit timestamp |
 | price | | Item price |
 | freight_value | | Freight value |
+| customer_id | FK | References `dim_customers` |
+| order_purchase_date_key | FK | References `dim_date` |
+| order_status | FK | References `dim_order_status` |
 
 This is the main fact table for item-level commercial analysis.
-**Uniqueness constraint:** The combination of `order_id` and `order_item_id` must be unique, ensuring that each item within an order is represented only once. Neither column is individually unique.
 
-### fact_payments
+**Uniqueness constraint:** The combination of `order_id` and `order_item_id` forms the composite primary key, ensuring that each item within an order is represented only once.
+
+### fact_order_payments
 
 **Grain:** One row per payment record.
 
