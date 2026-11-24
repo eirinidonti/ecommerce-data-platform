@@ -108,7 +108,7 @@ This table supports order-level metrics such as order volume, cancellation rate 
 | Column | Key | Description |
 |---|---|---|
 | order_id | PK (composite) | Source order identifier |
-| order_item_id | | PK (composite) | | Source item sequence within an order |
+| order_item_id | PK (composite) | Source item sequence within an order |
 | product_id | FK | References dim_products |
 | seller_id | FK | References dim_sellers |
 | shipping_limit_date | | Shipping limit timestamp |
