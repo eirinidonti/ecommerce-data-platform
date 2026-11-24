@@ -1,97 +1,114 @@
+
 erDiagram
 
-    DIM_CUSTOMER {
-        int customer_key PK
-        string customer_id UK
-        string customer_unique_id
-        int zip_code_prefix
-        string city
-        string state
+    dim_customers {
+        varchar customer_id PK
+        varchar customer_unique_id
+        varchar customer_zip_code_prefix
+        varchar customer_city
+        char customer_state
     }
 
-    DIM_PRODUCT {
-        int product_key PK
-        string product_id UK
-        string category_name
-        string category_name_en
-        int name_length
-        int description_length
-        int photos_qty
-        float weight_g
-        float length_cm
-        float height_cm
-        float width_cm
+    dim_products {
+        varchar product_id PK
+        varchar product_category_name
+        varchar product_category_name_english
+        integer product_name_lenght
+        integer product_description_lenght
+        integer product_photos_qty
+        numeric product_weight_g
+        numeric product_length_cm
+        numeric product_height_cm
+        numeric product_width_cm
     }
 
-    DIM_SELLER {
-        int seller_key PK
-        string seller_id UK
-        int zip_code_prefix
-        string city
-        string state
+    dim_sellers {
+        varchar seller_id PK
+        varchar seller_zip_code_prefix
+        varchar seller_city
+        char seller_state
     }
 
-    DIM_DATE {
-        int date_key PK
+    dim_date {
+        integer date_key PK
         date full_date
-        int year
-        int quarter
-        int month
-        string month_name
-        int week
-        int day
-        string day_of_week
+        integer year
+        integer quarter
+        integer month
+        varchar month_name
+        integer day
+        integer day_of_week
+        varchar day_name
+        integer week_of_year
+        boolean is_weekend
     }
 
-    FACT_ORDERS {
-        string order_id PK
-        int customer_key FK
-        int order_date_key FK
-        string order_status
-        datetime order_purchase_timestamp
-        datetime order_approved_at
-        datetime order_delivered_carrier_date
-        datetime order_delivered_customer_date
-        datetime order_estimated_delivery_date
+    dim_order_status {
+        varchar order_status PK
     }
 
-    FACT_ORDER_ITEMS {
-        int order_item_key PK
-        string order_id
-        int customer_key FK
-        int product_key FK
-        int seller_key FK
-        int order_date_key FK
-        int order_item_id UK
-        datetime shipping_limit_date
-        decimal price
-        decimal freight_value
+    fact_orders {
+        varchar order_id PK
+        varchar customer_id
+        varchar order_status FK
+        timestamp order_purchase_timestamp
+        timestamp order_delivered_customer_date
+        timestamp order_estimated_delivery_date
+        integer purchase_date_key FK
+        integer delivery_days
+        boolean is_late_delivery
     }
 
-    FACT_PAYMENTS {
-        int payment_key PK
-        string order_id
-        int payment_sequential
-        string payment_type
-        int payment_installments
-        decimal payment_value
+    fact_order_items {
+        varchar order_id PK
+        integer order_item_id PK
+        varchar product_id FK
+        varchar seller_id FK
+        timestamp shipping_limit_date
+        numeric price
+        numeric freight_value
+        varchar customer_id FK
+        integer order_purchase_date_key FK
+        varchar order_status FK
     }
 
-    FACT_REVIEWS {
-        int review_key PK
-        string review_id UK
-        string order_id
-        int review_score
-        int review_creation_date_key FK
-        int review_answer_date_key FK
+    fact_order_payments {
+        varchar order_id PK
+        integer payment_sequential PK
+        varchar payment_type
+        integer payment_installments
+        numeric payment_value
+        varchar customer_id FK
+        integer order_purchase_date_key FK
+        varchar order_status
     }
 
-    DIM_CUSTOMER ||--o{ FACT_ORDERS : places
-    DIM_CUSTOMER ||--o{ FACT_ORDER_ITEMS : owns
+    fact_order_reviews {
+        varchar review_id PK
+        varchar order_id PK
+        integer review_score
+        text review_comment_title
+        text review_comment_message
+        timestamp review_creation_date
+        timestamp review_answer_timestamp
+        varchar customer_id FK
+        integer order_purchase_date_key FK
+        varchar order_status
+        integer review_creation_date_key FK
+    }
 
-    DIM_PRODUCT ||--o{ FACT_ORDER_ITEMS : contains
-    DIM_SELLER ||--o{ FACT_ORDER_ITEMS : sells
+    dim_customers ||--o{ fact_order_items : customer_id
+    dim_customers ||--o{ fact_order_payments : customer_id
+    dim_customers ||--o{ fact_order_reviews : customer_id
 
-    DIM_DATE ||--o{ FACT_ORDERS : dates
-    DIM_DATE ||--o{ FACT_ORDER_ITEMS : dates
-    DIM_DATE ||--o{ FACT_REVIEWS : dates
+    dim_products ||--o{ fact_order_items : product_id
+    dim_sellers ||--o{ fact_order_items : seller_id
+
+    dim_date ||--o{ fact_orders : purchase_date_key
+    dim_date ||--o{ fact_order_items : order_purchase_date_key
+    dim_date ||--o{ fact_order_payments : order_purchase_date_key
+    dim_date ||--o{ fact_order_reviews : order_purchase_date_key_active
+    dim_date ||--o{ fact_order_reviews : review_creation_date_key_inactive
+
+    dim_order_status ||--o{ fact_orders : order_status
+    dim_order_status ||--o{ fact_order_items : order_status
