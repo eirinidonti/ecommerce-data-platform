@@ -173,8 +173,8 @@ Reviews are kept at their natural grain because an order may contain multiple re
 - `dim_date` -> `fact_orders`: one-to-many
 - `dim_date` -> `fact_order_items`: one-to-many
 - `dim_date` -> `fact_order_payments`: one-to-many
-- `dim_date` -> `fact_order_reviews`: one-to-many
-- `dim_order_status` -> `fact_order_payments`: one-to-many
+- `dim_date` -> `fact_order_reviews`: one-to-many (purchase date and review creation date)
+- `dim_order_status` -> `fact_orders`: one-to-many
 - `dim_order_status` -> `fact_order_items`: one-to-many
 
 The `customer_key` in `fact_order_items` is derived through the relationship between the source order items and the corresponding order, which identifies the customer.
