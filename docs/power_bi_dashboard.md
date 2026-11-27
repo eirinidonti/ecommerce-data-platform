@@ -129,7 +129,7 @@ The measures are designed to support interactive analysis and respond to the sel
 | Cancellation Rate | Cancelled Orders / Total Orders (All Statuses) |
 
 
-**DAX Measures**
+#### DAX Measures
 
 **Total Revenue**
 ```dax
@@ -228,7 +228,7 @@ AVERAGE('analytics fact_order_reviews'[review_score])
 | Average Selling Price | Average of item prices |
 | Average Revenue per Seller | Total Revenue / Active Sellers |
 
-**DAX Measures**
+#### DAX Measures
 
 **Products Sold**
 ```dax
@@ -265,7 +265,7 @@ DIVIDE([Total Revenue], [Active Sellers])
 | Average Delivery Time | Average of delivery days |
 | Late Delivery Rate | Late Deliveries / Delivered Orders (Delivery) |
 
-**DAX Measures**
+#### DAX Measures
 
 **Average Delivery Time**
 ```dax
@@ -316,7 +316,6 @@ The dashboard includes interactive slicers that allow users to explore business 
 - Delivery Rate and Cancellation Rate remain independent of the selected order status, as they are calculated against all order statuses.
 
 The Customer & Order Insights page uses the Year filter without an Order Status slicer.
-
 
 ## Data Validation
 
