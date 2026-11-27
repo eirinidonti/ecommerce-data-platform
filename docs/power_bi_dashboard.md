@@ -51,8 +51,8 @@ Focuses on product category performance, seller activity and sales distribution.
 **Key Performance Indicators:**
 - Products Sold
 - Active Sellers
-- Average Selling Price
 - Average Revenue per Seller
+- Average Selling Price
 
 **Visualizations:**
 - Top 10 Product Categories by Revenue
