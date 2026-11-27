@@ -1,7 +1,7 @@
 
 # Power BI Dashboard
 
-## 1. Overview
+## Overview
 
 The Power BI dashboard provides an interactive business intelligence layer on top of the e-commerce data warehouse.
 
@@ -16,11 +16,11 @@ The dashboard focuses on three main analytical areas:
 The dashboard was developed using Microsoft Power BI and connected to the PostgreSQL data warehouse.
 
 
-## 2. Dashboard Structure
+## Dashboard Structure
 
 The dashboard consists of three analytical pages.
 
-### 2.1 Executive Overview
+### Executive Overview
 
 Provides a high-level overview of the overall business performance.
 
@@ -44,7 +44,7 @@ Provides a high-level overview of the overall business performance.
 - Year
 - Order Status
 
-### 2.2 Product & Seller Performance
+### Product & Seller Performance
 
 Focuses on product category performance, seller activity and sales distribution.
 
@@ -64,7 +64,7 @@ Focuses on product category performance, seller activity and sales distribution.
 - Year
 - Order Status
 
-### 2.3 Customer & Order Insights
+### Customer & Order Insights
 
 Provides insights into customer distribution, review scores and order delivery performance.
 
@@ -85,7 +85,7 @@ Provides insights into customer distribution, review scores and order delivery p
 - Year
 
 
-## 3. Data Sources & Data Model
+## Data Sources & Data Model
 
 The Power BI dashboard uses data from the PostgreSQL e-commerce data warehouse.
 
@@ -110,13 +110,13 @@ The analytical model combines transactional facts and descriptive dimensions to 
 Additional order-level data is used to analyse delivery performance, while customer, product, seller and date dimensions support filtering and grouping across the dashboard.
 
 
-## 4. KPIs & DAX Measures
+## KPIs & DAX Measures
 
 The dashboard uses DAX (Data Analysis Expressions) measures to calculate key business performance indicators.
 
 The measures are designed to support interactive analysis and respond to the selected report filters.
 
-### 4.1 Executive Overview
+### Executive Overview
 
 | KPI | Calculation |
 |---|---|
@@ -219,7 +219,7 @@ AVERAGE('analytics fact_order_reviews'[review_score])
 ```
 
 
-### 4.2 Product & Seller Performance
+### Product & Seller Performance
 
 | KPI | Calculation |
 |---|---|
@@ -256,7 +256,7 @@ DIVIDE([Total Revenue], [Active Sellers])
 
 
 
-### 4.3 Customer & Order Insights
+### Customer & Order Insights
 
 | KPI | Calculation |
 |---|---|
@@ -298,7 +298,7 @@ DIVIDE([Late Deliveries], [Delivered Orders (Delivery)])
 ```
 
 
-## 5. Filters & Interactions
+## Filters & Interactions
 
 The dashboard includes interactive slicers that allow users to explore business performance across different time periods and order statuses.
 
@@ -318,7 +318,7 @@ The dashboard includes interactive slicers that allow users to explore business 
 The Customer & Order Insights page uses the Year filter without an Order Status slicer.
 
 
-## 6. Data Validation
+## Data Validation
 
 The Power BI dashboard was validated against SQL queries executed directly on the PostgreSQL data warehouse.
 
@@ -353,11 +353,11 @@ Special attention was given to filter interactions and calculations across fact 
 
 ## Dashboard Screenshots
 
-### 1. Executive Overview
+### Executive Overview
 ![Executive Overview](power_bi_images/executive_overview_power_bi_report.png)
 
-### 2. Product & Seller Performance
+### Product & Seller Performance
 ![Product & Seller Performance](power_bi_images/product_seller_performance_power_bi_report.png)
 
-### 3. Customer & Order Insights
+### Customer & Order Insights
 ![Customer & Order Insights](power_bi_images/customer_order_insights_power_bi_report.png)
