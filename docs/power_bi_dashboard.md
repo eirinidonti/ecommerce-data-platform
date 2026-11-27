@@ -55,8 +55,8 @@ Focuses on product category performance, seller activity and sales distribution.
 - Average Selling Price
 
 **Visualizations:**
-- Top 10 Product Categories by Revenue
 - Top 10 Sellers by Revenue
+- Top 10 Product Categories by Revenue
 - Top 10 Product Categories by Items Sold
 - Average Selling Price by Product Category
 
