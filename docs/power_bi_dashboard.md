@@ -225,8 +225,8 @@ AVERAGE('analytics fact_order_reviews'[review_score])
 |---|---|
 | Products Sold | Distinct count of product IDs |
 | Active Sellers | Distinct count of seller IDs |
-| Average Selling Price | Average of item prices |
 | Average Revenue per Seller | Total Revenue / Active Sellers |
+| Average Selling Price | Average of item prices |
 
 #### DAX Measures
 
