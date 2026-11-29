@@ -333,8 +333,8 @@ The validation process covered the main KPIs and visualizations across all three
 **Product & Seller Performance**
 - Products Sold
 - Active Sellers
-- Average Selling Price
 - Average Revenue per Seller
+- Average Selling Price
 - Product category and seller rankings
 
 **Customer & Order Insights**
