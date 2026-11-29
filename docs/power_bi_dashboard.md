@@ -242,19 +242,17 @@ Active Sellers =
 DISTINCTCOUNT('analytics fact_order_items'[seller_id])
 ```
 
-**Average Selling Price**
-```dax
-Average Selling Price =
-AVERAGE('analytics fact_order_items'[price])
-```
-
 **Average Revenue per Seller**
 ```dax
 Average Revenue per Seller =
 DIVIDE([Total Revenue], [Active Sellers])
 ```
 
-
+**Average Selling Price**
+```dax
+Average Selling Price =
+AVERAGE('analytics fact_order_items'[price])
+```
 
 ### Customer & Order Insights
 
