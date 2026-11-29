@@ -1,6 +1,6 @@
 # Performance Testing & Index Optimization
 
-## 1. Overview
+## Overview
 
 Performance testing was conducted on the PostgreSQL analytics layer to evaluate query execution times, inspect query execution plans, and assess the impact of database indexes.
 
@@ -14,11 +14,11 @@ The tests used:
 
 The objective was to understand how indexes affect query performance under different filtering and aggregation scenarios.
 
-## 2. Indexes
+## Indexes
 
 Indexes were reviewed and created across the `clean` and `analytics` schemas to support primary key constraints, foreign key relationships, and query performance.
 
-### 2.1 Primary Key and Unique Indexes
+### Primary Key and Unique Indexes
 
 The following unique indexes were created automatically or explicitly to enforce primary key and unique constraints.
 
@@ -48,7 +48,7 @@ The following unique indexes were created automatically or explicitly to enforce
 | `products` | `products_pkey` | `product_id` | Primary key |
 | `sellers` | `sellers_pkey` | `seller_id` | Primary key |
 
-### 2.2 Foreign Key Indexes
+### Foreign Key Indexes
 
 The following indexes were created explicitly on foreign key columns in the analytics schema to improve join and filtering performance. These indexes were defined separately from the foreign key constraints, as PostgreSQL does not automatically create indexes on referencing columns.
 
@@ -64,7 +64,7 @@ The following indexes were created explicitly on foreign key columns in the anal
 | `idx_fact_order_reviews_purchase_date` | `order_purchase_date_key` | Purchase-date filtering |
 | `idx_fact_order_reviews_creation_date` | `review_creation_date_key` | Review-date filtering |
 
-### 2.3 Additional Indexes
+### Additional Indexes
 
 An additional non-unique index was created in the clean schema to improve lookups by real customer identifier.
 
@@ -72,7 +72,7 @@ An additional non-unique index was created in the clean schema to improve lookup
 |---|---|---|---|
 | `idx_customers_unique_id` | `clean.customers` | `customer_unique_id` | Lookup of real customers |
 
-### 2.4 Index Summary
+### Index Summary
 
 | Category | Number of indexes |
 |---|---:|
@@ -84,7 +84,7 @@ An additional non-unique index was created in the clean schema to improve lookup
 
 All indexes were verified using PostgreSQL's `pg_indexes` catalog view.
 
-## 3. Date Filtering Performance
+## Date Filtering Performance
 
 A query filtering order items by purchase date was tested using an index scan and a sequential scan.
 
@@ -108,7 +108,7 @@ The sequential scan examined all 112,650 rows.
 
 The indexed execution was approximately 5.7 times faster in this test. The measurements are indicative because cache conditions differed between executions.
 
-## 4. Customer Aggregation Performance
+## Customer Aggregation Performance
 
 A query calculating the number of distinct orders per customer was tested.
 
@@ -135,9 +135,9 @@ The customer index was not selected by PostgreSQL because the query required pro
 
 An alternative query using `SELECT DISTINCT` followed by `COUNT(*)` was also tested. It completed in 916.053 ms and did not improve performance.
 
-## 5. Customer Lookup Optimization
+## Customer Lookup Optimization
 
-### 5.1 Initial query
+### Initial query
 
 A lookup using `customer_unique_id` was initially executed without an index on that column.
 
@@ -156,7 +156,7 @@ The execution plan used a sequential scan.
 | Rows removed by filter | 99,424 |
 | Execution time | 15.948 ms |
 
-### 5.2 Index creation
+### Index creation
 
 An index was created on `clean.customers(customer_unique_id)`.
 
@@ -165,7 +165,7 @@ CREATE INDEX idx_customers_unique_id
 ON clean.customers (customer_unique_id);
 ```
 
-### 5.3 Optimized query
+### Optimized query
 
 The same lookup was executed again.
 
@@ -177,7 +177,7 @@ The same lookup was executed again.
 
 The execution time decreased by approximately 90.8%.
 
-## 6. JOIN Optimization
+## JOIN Optimization
 
 A query joining `analytics.fact_order_items` with `clean.customers` was used to retrieve the number of orders belonging to a real customer.
 
@@ -210,7 +210,7 @@ The optimized execution plan used:
 
 The execution time decreased by approximately 98.8%.
 
-## 7. Key Findings
+## Key Findings
 
 The performance tests demonstrated that:
 
@@ -220,7 +220,7 @@ The performance tests demonstrated that:
 - Sorting and aggregation can become major performance bottlenecks, particularly when intermediate data spills to disk.
 - PostgreSQL's query planner selects execution strategies based on estimated query costs.
 
-## 8. Benchmark Considerations
+## Benchmark Considerations
 
 The recorded execution times are indicative measurements from individual test executions.
 
@@ -233,7 +233,7 @@ They may be affected by:
 
 The results should therefore not be interpreted as controlled benchmark measurements.
 
-## 9. Data Consistency Validation | Order Items vs Payments
+## Data Consistency Validation | Order Items vs Payments
 
 A consistency check was performed to compare the total order value against the total payment value for each order.
 
@@ -275,8 +275,6 @@ The mismatched orders were also checked against the original staging tables.
 | Payment transformation differences | 0 |
 
 All 303 discrepancies were already present in the original source data. No discrepancies were introduced by the cleaning or transformation processes.
-
-### Conclusion
 
 ### Conclusion
 
