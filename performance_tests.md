@@ -186,6 +186,10 @@ The same lookup was executed again.
 
 The execution time decreased by approximately 90.8%.
 
+A subsequent execution confirmed that PostgreSQL continued to use idx_customers_unique_id, returning the same 17 rows in 7.595 ms. Execution times may vary depending on cache conditions and system state.
+
+This test demonstrates how an index on a frequently filtered column can improve lookup efficiency by avoiding a full table scan.
+
 ## JOIN Optimization
 
 A query joining `analytics.fact_order_items` with `clean.customers` was used to retrieve the number of orders belonging to a real customer.
@@ -210,14 +214,24 @@ GROUP BY c.customer_unique_id;
 | Fact table lookup | Index Scan | Index Scan |
 | Execution time | 25.412 ms | 0.299 ms |
 
-The optimized execution plan used:
+### Optimized Execution Plan
 
+Optimized execution plan
+A subsequent execution confirmed the use of the following indexes:
 - `idx_customers_unique_id` to locate the customer's records.
 - `idx_fact_order_items_customer` to retrieve the corresponding order items.
-- Nested Loop for the join.
-- GroupAggregate for the distinct order count.
 
-The execution time decreased by approximately 98.8%.
+PostgreSQL selected the following operations:
+- Nested Loop to join the customer records with the corresponding order items.
+- GroupAggregate to calculate the distinct order count.
+
+| **Metric** | **Subsequent execution** |
+|---|---:|
+| Execution time | 13.953 ms |
+| Customer records retrieved | 17 |
+| Execution plan | Index Scan + Nested Loop + GroupAggregate |
+
+The subsequent execution confirmed that both indexes were used successfully. Execution times may vary depending on cache conditions, system state, and query planning overhead.
 
 ## Key Findings
 
