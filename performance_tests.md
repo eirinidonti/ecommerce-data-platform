@@ -35,7 +35,7 @@ The following unique indexes were created automatically or explicitly to enforce
 | `fact_order_payments` | `pk_fact_order_payments` | `order_id, payment_sequential` | Composite primary key |
 | `fact_order_reviews` | `pk_fact_order_reviews` | `review_id, order_id` | Composite primary key |
 | `dim_order_status` | `dim_order_status_pkey` | `order_status` | Primary key |
-| `fact_order` | `fact_order_pkey` | `order_id` | Primary key |
+| `fact_orders` | `fact_orders_pkey` | `order_id` | Primary key |
 
 **Clean schema**
 
