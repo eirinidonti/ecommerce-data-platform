@@ -65,6 +65,9 @@ The following indexes were created explicitly on foreign key columns in the anal
 | `idx_fact_order_reviews_customer` | `customer_id` | Customer-based joins |
 | `idx_fact_order_reviews_purchase_date` | `order_purchase_date_key` | Purchase-date filtering |
 | `idx_fact_order_reviews_creation_date` | `review_creation_date_key` | Review-date filtering |
+| `dx_fact_orders_purchase_date_key` | `purchase_date_key` | Purchase-date filtering |
+
+**Note:** Although the analytics schema contains 12 foreign key constraints, only 10 of the referencing columns have dedicated indexes. The order_status columns in fact_order_items and fact_orders do not have dedicated indexes.
 
 ### Additional Indexes
 
