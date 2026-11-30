@@ -76,6 +76,7 @@ An additional non-unique index was created in the clean schema to improve lookup
 | Index | Table | Column(s) | Purpose |
 |---|---|---|---|
 | `idx_customers_unique_id` | `clean.customers` | `customer_unique_id` | Lookup of real customers |
+| `idx_fact_orders_customer_id`	| `analytics.fact_orders` | `customer_unique_id` | Customer-based filtering and lookups |
 
 ### Index Summary
 
