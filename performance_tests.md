@@ -71,7 +71,7 @@ The following indexes were created explicitly on foreign key columns in the anal
 
 ### Additional Indexes
 
-An additional non-unique index was created in the clean schema to improve lookups by real customer identifier.
+Additional non-unique indexes were created to improve customer lookups in the clean and analytics schemas.
 
 | Index | Table | Column(s) | Purpose |
 |---|---|---|---|
