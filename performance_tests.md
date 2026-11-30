@@ -2,17 +2,17 @@
 
 ## Overview
 
-Performance testing was conducted on the PostgreSQL analytics layer to evaluate query execution times, inspect query execution plans, and assess the impact of database indexes.
+Performance testing was conducted on the PostgreSQL analytics layer to evaluate query execution times, inspect execution plans and assess the role of database indexes in query performance.
 
-The tests used:
+The tests involved:
 
 - PostgreSQL
 - `EXPLAIN (ANALYZE, BUFFERS)`
-- Sequential scans
-- Index scans
-- JOIN and aggregation queries
+- Sequential and index scans
+- JOIN operations
+- Aggregation queries
 
-The objective was to understand how indexes affect query performance under different filtering and aggregation scenarios.
+The objective was to examine query execution strategies, understand how indexes are used by the PostgreSQL query planner and evaluate performance across different filtering, lookup and aggregation scenarios.
 
 ## Indexes
 
