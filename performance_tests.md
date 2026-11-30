@@ -106,14 +106,16 @@ WHERE order_purchase_date_key BETWEEN 20180101 AND 20180131;
 
 | Execution strategy | Execution time |
 |---|---:|
-| Bitmap Index Scan | 17.230 ms |
-| Sequential Scan | 98.620 ms |
+| Bitmap Index Scan | 208.175 ms |
+| Sequential Scan | 68.283 ms |
 
-The indexed execution used `idx_fact_order_items_date` and returned 8,208 rows.
+The index-assisted execution plan used idx_fact_order_items_date through a Bitmap Index Scan and returned 8,208 rows.
 
-The sequential scan examined all 112,650 rows.
+The sequential scan examined all 112,650 rows and returned the same 8,208 matching rows.
 
-The indexed execution was approximately 5.7 times faster in this test. The measurements are indicative because cache conditions differed between executions.
+In this particular test, the sequential scan completed faster than the index-assisted execution. This demonstrates that using an index does not necessarily result in lower execution time. PostgreSQL's query planner considers factors such as data selectivity, I/O operations, and available cache when selecting an execution strategy.
+
+The measurements are indicative and may vary depending on cache conditions and system state.
 
 ## Customer Aggregation Performance
 
