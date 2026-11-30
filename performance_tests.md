@@ -16,7 +16,7 @@ The objective was to examine query execution strategies, understand how indexes 
 
 ## Indexes
 
-Indexes were reviewed and created across the `clean` and `analytics` schemas to support primary key constraints, foreign key relationships, and query performance.
+Indexes were reviewed and created across the `clean` and `analytics` schemas to support primary key constraints, foreign key relationships and query performance.
 
 ### Primary Key and Unique Indexes
 
@@ -34,6 +34,8 @@ The following unique indexes were created automatically or explicitly to enforce
 | `fact_order_items` | `pk_fact_order_items` | `order_id, order_item_id` | Composite primary key |
 | `fact_order_payments` | `pk_fact_order_payments` | `order_id, payment_sequential` | Composite primary key |
 | `fact_order_reviews` | `pk_fact_order_reviews` | `review_id, order_id` | Composite primary key |
+| `dim_order_status` | `dim_order_status_pkey` | `order_status` | Primary key |
+| `fact_order` | `fact_order_pkey` | `order_id` | Primary key |
 
 **Clean schema**
 
