@@ -302,5 +302,5 @@ All 303 discrepancies were already present in the original source data. No discr
 ### Conclusion
 
 The investigation confirmed that all 303 amount discrepancies were already present in the original source data and were not introduced by the ETL process.
-Source-to-clean validation confirmed that no differences were introduced during item or payment transformations. The original source values were preserved without modification, and no records were excluded or adjusted to force agreement between order values and payment values.
+Source-to-clean validation confirmed that no differences were introduced during item or payment transformations. The original source values were preserved without modification and no records were excluded or adjusted to force agreement between order values and payment values.
 These discrepancies are therefore documented as source-data consistency findings rather than ETL transformation errors. Further investigation would be required to determine their underlying business causes.
