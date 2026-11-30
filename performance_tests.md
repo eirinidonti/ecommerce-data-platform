@@ -119,7 +119,7 @@ The measurements are indicative and may vary depending on cache conditions and s
 
 ## Customer Aggregation Performance
 
-A query calculating the number of distinct orders per customer was tested.
+A query calculating the number of distinct orders per customer was tested to evaluate aggregation performance on the fact_order_items table.
 
 ```sql
 SELECT
@@ -137,12 +137,12 @@ The query used a sequential scan and an external merge sort.
 |---|---:|
 | Rows scanned | 112,650 |
 | Unique customer IDs | 98,666 |
-| Execution time | 796.850 ms |
+| Execution time | 829.899 ms |
 | Temporary disk usage | 8,400 kB |
 
 The customer index was not selected by PostgreSQL because the query required processing almost the entire table.
 
-An alternative query using `SELECT DISTINCT` followed by `COUNT(*)` was also tested. It completed in 916.053 ms and did not improve performance.
+An alternative query using `SELECT DISTINCT` followed by `COUNT(*)` was also tested. It completed in 985.673 ms and did not improve performance.
 
 ## Customer Lookup Optimization
 
