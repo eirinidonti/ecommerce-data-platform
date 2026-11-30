@@ -237,8 +237,8 @@ The subsequent execution confirmed that both indexes were used successfully. Exe
 
 The performance tests demonstrated that:
 
-- Indexes significantly improve selective lookup queries.
-- Indexes can improve JOIN performance when both sides of the lookup benefit from indexed access.
+- Indexes can improve selective lookup queries.
+- Indexes can support efficient JOIN operations when suitable indexed columns are used.
 - Sequential scans can be more appropriate when a query needs to process most of a table.
 - Sorting and aggregation can become major performance bottlenecks, particularly when intermediate data spills to disk.
 - PostgreSQL's query planner selects execution strategies based on estimated query costs.
@@ -282,7 +282,7 @@ Further investigation of the 303 mismatched orders revealed:
 - 299 mismatches were associated with delivered orders.
 - 2 mismatches were associated with shipped orders.
 - 2 mismatches were associated with canceled orders.
-- 275 mismatches involved credit card payments.
+- 282 mismatches involved credit card payments.
 - Mismatches were observed across different payment installment counts.
 
 The largest identified discrepancy was 182.81 EUR.
