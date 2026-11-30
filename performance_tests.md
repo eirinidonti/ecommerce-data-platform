@@ -82,11 +82,12 @@ Additional non-unique indexes were created to improve customer lookups in the cl
 
 | Category | Number of indexes |
 |---|---:|
-| Analytics primary key / unique indexes | 8 |
-| Analytics foreign key indexes | 9 |
-| Clean primary key indexes | 8 |
+| Analytics primary key / unique indexes | 10 |
+| Analytics foreign key indexes | 10 |
+| Analytics additional indexes | 1 |
+| Clean primary key / unique indexes | 8 |
 | Clean additional indexes | 1 |
-| **Total** | **26** |
+| **Total** | **30** |
 
 All indexes were verified using PostgreSQL's `pg_indexes` catalog view.
 
