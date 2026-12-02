@@ -30,6 +30,7 @@ The project follows an end-to-end data engineering workflow, transforming raw e-
 ## Data Cleaning & Transformation
 
 ### Clean Layer Tables
+
 #### Customers
 - Created a typed `clean.customers` table with a primary key.
 - Preserved all 99,441 customer records.
