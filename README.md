@@ -36,7 +36,6 @@ The project follows an end-to-end data engineering workflow, transforming raw e-
 - Preserved ZIP code prefixes as VARCHAR to retain leading zeros.
 - Validated state code format (2 characters).
 - Verified source-to-clean value consistency.
-- Preserved all original customer records.
 
 ### Products
 - Created a typed `clean.products` table.
@@ -55,7 +54,6 @@ The project follows an end-to-end data engineering workflow, transforming raw e-
 - Validated ZIP code format (5 digits).
 - Validated state code format (2 characters).
 - Verified source-to-clean value consistency.
-- Preserved the original staging data.
 
 ### Category Translation
 - Created a typed `clean.category_translation` table.
@@ -87,7 +85,7 @@ The project follows an end-to-end data engineering workflow, transforming raw e-
 - Created a typed `clean.order_items` table with a composite primary key.
 - Converted item identifiers to INTEGER and monetary values to NUMERIC(10, 2).
 - Converted shipping limit dates to TIMESTAMP.
-- Enforced foreign key relationships with orders, products, and sellers.
+- Enforced foreign key relationships with orders, products and sellers.
 - Validated data completeness, uniqueness, and non-negative monetary values.
 - Preserved 383 records with zero freight costs.
 - Verified source-to-clean consistency.
@@ -107,7 +105,7 @@ The project follows an end-to-end data engineering workflow, transforming raw e-
 
 - Created a typed `clean.order_reviews` table with a composite primary key.
 - Converted review scores to INTEGER and review timestamps to TIMESTAMP.
-- Converted empty comment fields to NULL while preserving missing values.
+- Converted empty and whitespace-only comment fields to NULL.
 - Enforced foreign key relationship with orders.
 - Validated review score range (1-5).
 - Validated review and order identifier uniqueness.
@@ -143,7 +141,22 @@ Built a PostgreSQL dimensional data warehouse on top of the clean layer, using a
 - Included calendar attributes for time-based analysis.
 - Validated date range and key uniqueness.
 
+#### Order Status (`analytics.dim_order_status`)
+- Created an order status dimension containing all 8 distinct order statuses.
+- Defined `order_status` as the primary key.
+- Validated status completeness and consistency against the clean layer.
+- Verified status coverage across all four fact tables.
+
 ### Fact Tables
+
+#### Orders (`analytics.fact_orders`)
+- Created a fact table with one row per order.
+- Preserved all 99,441 order records.
+- Included customer, order status, purchase and delivery timestamps.
+- Added a purchase date key for time-based analysis.
+- Calculated delivery duration in days and a late delivery flag.
+- Linked the fact table to customer, date and order status dimensions.
+- Validated record counts, referential integrity and calculated fields.
 
 #### Order Items (`analytics.fact_order_items`)
 - Created a fact table with one row per order item.
