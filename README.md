@@ -31,7 +31,7 @@ The project follows an end-to-end data engineering workflow, transforming raw e-
 
 ### Clean Layer Tables
 
-#### Customers
+#### Customers (`clean.customers`)
 - Created a typed `clean.customers` table with a primary key.
 - Preserved all 99,441 customer records.
 - Validated customer ID completeness and uniqueness.
@@ -39,7 +39,7 @@ The project follows an end-to-end data engineering workflow, transforming raw e-
 - Validated state code format (2 characters).
 - Verified source-to-clean value consistency.
 
-#### Products
+#### Products (`clean.products`)
 - Created a typed `clean.products` table.
 - Converted numeric attributes from TEXT to INTEGER and NUMERIC.
 - Trimmed whitespace and converted empty strings to NULL.
@@ -49,7 +49,7 @@ The project follows an end-to-end data engineering workflow, transforming raw e-
 - Checked numeric attributes for negative values.
 - Preserved missing values from the source dataset as NULL.
 
-#### Sellers
+#### Sellers (`clean.sellers`)
 - Created a typed `clean.sellers` table.
 - Preserved all 3,095 seller records.
 - Validated seller_id completeness and uniqueness.
@@ -57,7 +57,7 @@ The project follows an end-to-end data engineering workflow, transforming raw e-
 - Validated state code format (2 characters).
 - Verified source-to-clean value consistency.
 
-#### Category Translation
+#### Category Translation (`clean.category_translation`)
 - Created a typed `clean.category_translation` table.
 - Preserved all 71 category translations.
 - Validated completeness and uniqueness of both category name columns.
@@ -65,7 +65,7 @@ The project follows an end-to-end data engineering workflow, transforming raw e-
 - Identified two product categories without English translations.
 - Preserved untranslated categories in the products dataset.
 
-#### Geolocation
+#### Geolocation (`clean.geolocation`)
 - Created a typed `clean.geolocation` table.
 - Removed exact duplicate records while preserving distinct geographic locations.
 - Preserved all 738,332 unique geolocation records.
@@ -74,7 +74,7 @@ The project follows an end-to-end data engineering workflow, transforming raw e-
 - Validated ZIP code and state code formats.
 - Verified source-to-clean consistency.
 
-#### Orders
+#### Orders (`clean.orders`)
 - Created a typed `clean.orders` table with primary and foreign key constraints.
 - Converted order timestamps from text to TIMESTAMP.
 - Preserved missing timestamps as NULL values.
@@ -83,7 +83,7 @@ The project follows an end-to-end data engineering workflow, transforming raw e-
 - Preserved original timestamps without applying arbitrary corrections.
 - Verified source-to-clean consistency.
 
-#### Order Items
+#### Order Items (`clean.order_items`)
 - Created a typed `clean.order_items` table with a composite primary key.
 - Converted item identifiers to INTEGER and monetary values to NUMERIC(10, 2).
 - Converted shipping limit dates to TIMESTAMP.
@@ -92,7 +92,7 @@ The project follows an end-to-end data engineering workflow, transforming raw e-
 - Preserved 383 records with zero freight costs.
 - Verified source-to-clean consistency.
 
-#### Order Payments
+#### Order Payments (`clean.order_payments`)
 
 - Created a typed `clean.order_payments` table with a composite primary key.
 - Converted payment identifiers and installment counts to INTEGER.
@@ -103,7 +103,7 @@ The project follows an end-to-end data engineering workflow, transforming raw e-
 - Preserved 9 records with zero payment values and 2 records with zero installments.
 - Verified source-to-clean consistency.
 
-#### Order Reviews
+#### Order Reviews (`clean.order_reviews`)
 
 - Created a typed `clean.order_reviews` table with a composite primary key.
 - Converted review scores to INTEGER and review timestamps to TIMESTAMP.
