@@ -180,7 +180,7 @@ def check_value_range(
     if invalid_count == 0:
         print(
             f"PASS: {table_name}.{column} contains "
-            f"values in the range {minimum}?{maximum}."
+            f"values in the range {minimum}-{maximum}."
         )
     else:
         print(
