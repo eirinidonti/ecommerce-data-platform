@@ -6,7 +6,6 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 
-
 # Load database settings from the project's .env file.
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / ".env")
@@ -159,7 +158,7 @@ def check_value_range(
 ):
     """Check that non-empty values are numeric and within an allowed range."""
     query = text(
-        f'''
+        rf'''
         SELECT COUNT(*)
         FROM "{SCHEMA_NAME}"."{table_name}"
         WHERE BTRIM("{column}") <> ''

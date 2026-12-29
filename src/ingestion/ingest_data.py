@@ -6,7 +6,7 @@ import pandas as pd
 from dotenv import load_dotenv
 from sqlalchemy import Text, create_engine, text
 from sqlalchemy.engine import URL
-
+from sqlalchemy.exc import SQLAlchemyError
 
 # Resolve project paths independently of the terminal's working directory.
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -158,7 +158,7 @@ def load_csv_to_staging(engine, filename, table_name):
                         f'"{SCHEMA_NAME}"."{temp_table}"'
                     )
                 )
-        except Exception as cleanup_error:
+        except SQLAlchemyError as cleanup_error:
             print(f"Warning: temporary table cleanup failed: {cleanup_error}")
 
         raise

@@ -4,6 +4,7 @@ import os
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
+from sqlalchemy.exc import SQLAlchemyError
 
 # Load database credentials from the local .env file.
 load_dotenv()
@@ -25,7 +26,7 @@ try:
         result = connection.execute(text("SELECT version();"))
         print("Database connection successful!")
         print(result.scalar())
-except Exception as error:
+except SQLAlchemyError as error:
     print("Database connection failed.")
     print(f"{type(error).__name__}: {error}")
 finally:
