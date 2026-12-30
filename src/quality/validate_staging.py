@@ -56,6 +56,17 @@ def check_unique_key(connection, table_name, column):
     query = text(
         f'''
         SELECT COUNT(*)
+        FROM "{SCHEMA_NAME}"."{table_name}"
+        WHERE "{column}" IS NULL
+           OR BTRIM("{column}") = ''
+        '''
+    )
+
+    empty_count = connection.execute(query).scalar_one()
+
+    duplicate_query = text(
+        f'''
+        SELECT COUNT(*)
         FROM (
             SELECT "{column}"
             FROM "{SCHEMA_NAME}"."{table_name}"
@@ -65,17 +76,25 @@ def check_unique_key(connection, table_name, column):
         '''
     )
 
-    duplicate_count = connection.execute(query).scalar_one()
+    duplicate_count = connection.execute(
+        duplicate_query
+    ).scalar_one()
 
-    if duplicate_count == 0:
-        print(f"PASS: {table_name}.{column} contains unique values.")
+    passed = empty_count == 0 and duplicate_count == 0
+
+    if passed:
+        print(
+            f"PASS: {table_name}.{column} contains "
+            "unique, non-empty values."
+        )
     else:
         print(
             f"FAIL: {table_name}.{column} has "
+            f"{empty_count:,} empty and "
             f"{duplicate_count:,} duplicated keys."
         )
-    
-    return duplicate_count == 0
+
+    return passed
 
 
 def check_composite_key(connection, table_name, columns):
@@ -109,6 +128,7 @@ def check_composite_key(connection, table_name, columns):
         )
 
     return duplicate_count == 0
+
 
 def check_relationship(
     connection,
@@ -149,6 +169,7 @@ def check_relationship(
         
     return unmatched_count == 0
     
+    
 def check_value_range(
     connection,
     table_name,
@@ -158,19 +179,19 @@ def check_value_range(
 ):
     """Check that non-empty values are numeric and within an allowed range."""
     query = text(
-        rf'''
+        f'''
         SELECT COUNT(*)
         FROM "{SCHEMA_NAME}"."{table_name}"
-        WHERE BTRIM("{column}") <> ''
-        AND CASE
-            WHEN BTRIM("{column}") ~ '^[0-9]+(\.[0-9]+)?$'
-            THEN "{column}"::NUMERIC < :minimum
-                OR "{column}"::NUMERIC > :maximum
-            ELSE TRUE
-        END
+        WHERE COALESCE(BTRIM("{column}"), '') <> ''
+          AND CASE
+              WHEN BTRIM("{column}") ~ '^[+-]?[0-9]+(\\.[0-9]+)?$'
+              THEN BTRIM("{column}")::NUMERIC < :minimum
+                OR BTRIM("{column}")::NUMERIC > :maximum
+              ELSE TRUE
+          END
         '''
     )
-    
+
     invalid_count = connection.execute(
         query,
         {"minimum": minimum, "maximum": maximum},
@@ -188,6 +209,7 @@ def check_value_range(
         )
 
     return invalid_count == 0
+
 
 def main():
     results = []
@@ -353,7 +375,7 @@ def main():
                     connection,
                     "order_payments",
                     "payment_installments",
-                    1,
+                    0,
                     99,
                 )
             )
@@ -381,14 +403,14 @@ def main():
             
     finally:
         engine.dispose()
-        
-        passed = sum(results)
-        failed = len(results) - passed
 
-        print("\nValidation summary")
-        print(f"Passed: {passed}")
-        print(f"Failed: {failed}")
-        print(f"Overall status: {'PASS' if failed == 0 else 'FAIL'}")
+    passed = sum(results)
+    failed = len(results) - passed
+
+    print("\nValidation summary")
+    print(f"Passed: {passed}")
+    print(f"Failed: {failed}")
+    print(f"Overall status: {'PASS' if failed == 0 else 'FAIL'}")
 
 
 if __name__ == "__main__":

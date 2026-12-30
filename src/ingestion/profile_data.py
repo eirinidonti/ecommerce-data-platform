@@ -5,11 +5,12 @@ import pandas as pd
 # Find data/raw and find all CSV files in it 
 # and for every CSV file, print the number of rows, columns, column names, data types, and missing values.
 
-RAW_DATA_DIR = Path("data/raw")
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+RAW_DATA_DIR = PROJECT_ROOT / "data" / "raw"
 
 
 def profile_dataset(file_path: Path) -> None:
-    df = pd.read_csv(file_path)
+    df = pd.read_csv(file_path, low_memory=False)
 
     print(f"\n{'=' * 60}")
     print(f"Dataset: {file_path.name}")
@@ -29,11 +30,15 @@ def profile_dataset(file_path: Path) -> None:
 
 def check_unique_key(df: pd.DataFrame, column: str) -> None:
     unique_count = df[column].nunique()
+    missing_count = df[column].isna().sum()
+    duplicate_count = df[column].duplicated().sum()
 
     print(
         f"{column}: "
         f"{unique_count:,} unique values "
-        f"/ {len(df):,} rows"
+        f"/ {len(df):,} rows "
+        f"| {missing_count:,} missing "
+        f"| {duplicate_count:,} duplicate values"
     )
 
 
@@ -176,7 +181,12 @@ def main() -> None:
     # Determine how many orders are associated with each real customer.
     # customer_unique_id represents the same customer across different customer_id records.
     orders_per_customer = (
-        customers.groupby("customer_unique_id")["customer_id"]
+        orders.merge(
+            customers[["customer_id", "customer_unique_id"]],
+            on="customer_id",
+            how="left",
+        )
+        .groupby("customer_unique_id")["order_id"]
         .nunique()
     )
 

@@ -35,10 +35,13 @@ def test_create_db_engine():
         (float("nan"), None),
     ],
 )
+
+
 def test_normalize_value(value, expected):
     result = validate_data_integrity.normalize_value(value)
 
     assert result == expected
+    
     
 def test_row_hash():
     row = ("customer_1", "Athens", "GR")
@@ -49,6 +52,7 @@ def test_row_hash():
     assert len(result) == 64
     assert result == validate_data_integrity.row_hash(row)
     
+    
 def test_row_hash_different_rows():
     row_1 = ("customer_1", "Athens", "GR")
     row_2 = ("customer_2", "Athens", "GR")
@@ -57,6 +61,7 @@ def test_row_hash_different_rows():
         validate_data_integrity.row_hash(row_1)
         != validate_data_integrity.row_hash(row_2)
     )
+   
     
 def test_count_csv_hashes():
     chunk = pd.DataFrame(
@@ -82,6 +87,7 @@ def test_count_csv_hashes():
     assert result[expected_hash] == 2
     assert len(result) == 2
     assert sum(result.values()) == 3
+    
     
 def test_count_database_hashes():
     rows = [
@@ -120,6 +126,7 @@ def test_count_database_hashes():
     assert len(result) == 2
     assert sum(result.values()) == 3
     assert mock_result.fetchmany.call_count == 2
+    
     
 def test_validate_table_success():
     columns = ["customer_id", "city"]
@@ -164,6 +171,7 @@ def test_validate_table_success():
 
     assert result is True
     
+    
 def test_validate_table_column_mismatch():
     mock_connection = MagicMock()
     mock_connection.execute.return_value = [
@@ -202,6 +210,7 @@ def test_validate_table_column_mismatch():
     assert result is False
     mock_csv_hashes.assert_not_called()
     mock_db_hashes.assert_not_called()
+    
     
 def test_validate_table_row_mismatch():
     source_hashes = {"hash_1": 2, "hash_2": 1}
@@ -245,6 +254,7 @@ def test_validate_table_row_mismatch():
 
     assert result is False
     
+    
 def test_main_success(capsys):
     mock_engine = MagicMock()
 
@@ -253,10 +263,6 @@ def test_main_success(capsys):
             validate_data_integrity,
             "create_db_engine",
             return_value=mock_engine,
-        ),
-        patch.object(
-            validate_data_integrity,
-            "inspect_customer_rows",
         ),
         patch.object(
             validate_data_integrity,
@@ -272,6 +278,7 @@ def test_main_success(capsys):
     captured = capsys.readouterr()
     assert "Integrity validation: 9/9 passed." in captured.out
     
+    
 def test_main_validation_failure(capsys):
     mock_engine = MagicMock()
 
@@ -282,10 +289,6 @@ def test_main_validation_failure(capsys):
             validate_data_integrity,
             "create_db_engine",
             return_value=mock_engine,
-        ),
-        patch.object(
-            validate_data_integrity,
-            "inspect_customer_rows",
         ),
         patch.object(
             validate_data_integrity,

@@ -17,7 +17,7 @@ load_dotenv(PROJECT_ROOT / ".env")
 SCHEMA_NAME = "staging"
 CHUNK_SIZE = 50_000
 
-# Start with one table before expanding the check to all nine.
+# Source CSV files and their corresponding staging tables.
 CSV_FILES = {
     "olist_customers_dataset.csv": "customers",
     "olist_geolocation_dataset.csv": "geolocation",
@@ -157,43 +157,11 @@ def validate_table(engine, filename, table_name):
 
     return False
 
-def inspect_customer_rows(engine):
-    file_path = RAW_DATA_DIR / "olist_customers_dataset.csv"
-
-    source = pd.read_csv(
-        file_path,
-        dtype=str,
-        keep_default_na=False,
-        nrows=5,
-    )
-
-    query = text("""
-        SELECT *
-        FROM staging.customers
-        LIMIT 5
-    """)
-
-    with engine.connect() as connection:
-        database = pd.read_sql_query(query, connection)
-
-    print("\nCSV sample:")
-    print(source.to_string(index=False))
-
-    print("\nPostgreSQL sample:")
-    print(database.to_string(index=False))
-
-    print("\nCSV data types:")
-    print(source.dtypes)
-
-    print("\nPostgreSQL data types:")
-    print(database.dtypes)
-
 
 def main():
+    """Run row-level integrity validation for all staging tables."""
     engine = create_db_engine()
     results = []
-    
-    inspect_customer_rows(engine)
 
     try:
         for filename, table_name in CSV_FILES.items():
@@ -209,7 +177,6 @@ def main():
 
     finally:
         engine.dispose()
-
 
 if __name__ == "__main__":
     main()

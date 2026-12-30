@@ -1,8 +1,10 @@
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from sqlalchemy import URL, create_engine, text
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SOURCE_SCHEMA = "staging"
 TARGET_SCHEMA = "clean"
 
@@ -18,9 +20,10 @@ SOURCE_TABLES = [
     "category_translation",
 ]
 
+
 def create_db_engine():
     """Create a PostgreSQL connection using credentials from .env."""
-    load_dotenv()
+    load_dotenv(PROJECT_ROOT / ".env")
 
     connection_url = URL.create(
         drivername="postgresql+psycopg",
@@ -33,12 +36,14 @@ def create_db_engine():
 
     return create_engine(connection_url)
 
+
 def create_target_schema(engine):
     """Create the target schema if it does not exist."""
     with engine.begin() as connection:
         connection.execute(
             text(f'CREATE SCHEMA IF NOT EXISTS "{TARGET_SCHEMA}"')
         )
+     
         
 def check_source_schema(engine):
     """Check whether the source schema exists."""
@@ -95,6 +100,7 @@ def check_source_tables(engine, tables):
         f"exist in schema '{SOURCE_SCHEMA}'."
     )
     
+    
 def create_clean_customers(engine):
     """Create a typed customers table in the clean schema."""
     query = text(
@@ -113,6 +119,7 @@ def create_clean_customers(engine):
         connection.execute(query)
 
     print("PASS: Table 'clean.customers' is ready.")
+    
     
 def create_clean_products(engine):
     """Create a typed products table in the clean schema."""
@@ -136,6 +143,7 @@ def create_clean_products(engine):
         connection.execute(query)
 
     print("PASS: Table 'clean.products' is ready.")
+    
     
 def create_clean_sellers(engine):
     """Create a typed sellers table in the clean schema."""
@@ -261,6 +269,7 @@ def create_clean_order_items(engine):
 
     print("Created clean.order_items table.")
     
+    
 def create_clean_order_payments(engine):
     """Create the clean order payments table."""
 
@@ -290,6 +299,7 @@ def create_clean_order_payments(engine):
         connection.execute(query)
 
     print("Created clean.order_payments table.")
+    
     
 def create_clean_order_reviews(engine):
     """Create the clean order reviews table."""
@@ -322,6 +332,7 @@ def create_clean_order_reviews(engine):
         connection.execute(query)
 
     print("Created clean.order_reviews table.")
+
 
 def load_clean_products(engine):
     """Load products with cleaned values and appropriate data types."""
@@ -362,6 +373,7 @@ def load_clean_products(engine):
         "into clean.products."
     )
 
+
 def load_clean_customers(engine):
     """Load valid customer records into the clean schema."""
     query = text(
@@ -393,6 +405,7 @@ def load_clean_customers(engine):
         result = connection.execute(query)
 
     print(f"Loaded {result.rowcount} customer records into clean.customers.")
+    
     
 def load_clean_sellers(engine):
     """Load valid seller records into the clean schema."""
@@ -450,6 +463,7 @@ def load_clean_category_translation(engine):
         "into clean.category_translation."
     )
     
+    
 def load_clean_geolocation(engine):
     """Load geolocation records without exact duplicates."""
 
@@ -499,6 +513,7 @@ def load_clean_geolocation(engine):
         "into clean.geolocation."
     )
     
+    
 def load_clean_orders(engine):
     """Load orders into the clean schema."""
     query = text(
@@ -532,6 +547,7 @@ def load_clean_orders(engine):
 
     print(f"Loaded {result.rowcount} orders into clean.orders.")
     
+    
 def load_clean_order_items(engine):
     """Load order items into the clean schema."""
     query = text(
@@ -547,12 +563,12 @@ def load_clean_order_items(engine):
         )
         SELECT
             TRIM(order_id),
-            TRIM(order_item_id)::INTEGER,
+            NULLIF(TRIM(order_item_id), '')::INTEGER,
             TRIM(product_id),
             TRIM(seller_id),
-            TRIM(shipping_limit_date)::TIMESTAMP,
-            TRIM(price)::NUMERIC(10, 2),
-            TRIM(freight_value)::NUMERIC(10, 2)
+            NULLIF(TRIM(shipping_limit_date), '')::TIMESTAMP,
+            NULLIF(TRIM(price), '')::NUMERIC(10, 2),
+            NULLIF(TRIM(freight_value), '')::NUMERIC(10, 2)
         FROM staging.order_items
         ON CONFLICT (order_id, order_item_id) DO NOTHING
         """
@@ -565,6 +581,7 @@ def load_clean_order_items(engine):
         f"Loaded {result.rowcount} order items "
         "into clean.order_items."
     )    
+
 
 def load_clean_order_payments(engine):
     """Load order payments into the clean schema."""
@@ -580,10 +597,10 @@ def load_clean_order_payments(engine):
         )
         SELECT
             TRIM(order_id),
-            TRIM(payment_sequential)::INTEGER,
+            NULLIF(TRIM(payment_sequential), '')::INTEGER,
             TRIM(payment_type),
-            TRIM(payment_installments)::INTEGER,
-            TRIM(payment_value)::NUMERIC(10, 2)
+            NULLIF(TRIM(payment_installments), '')::INTEGER,
+            NULLIF(TRIM(payment_value), '')::NUMERIC(10, 2)
         FROM staging.order_payments
         ON CONFLICT (order_id, payment_sequential) DO NOTHING
         """
@@ -596,6 +613,7 @@ def load_clean_order_payments(engine):
         f"Loaded {result.rowcount} payments "
         "into clean.order_payments."
     )
+    
     
 def load_clean_order_reviews(engine):
     """Load order reviews into the clean schema."""
@@ -614,11 +632,11 @@ def load_clean_order_reviews(engine):
         SELECT
             TRIM(review_id),
             TRIM(order_id),
-            TRIM(review_score)::INTEGER,
+            NULLIF(TRIM(review_score), '')::INTEGER,
             NULLIF(TRIM(review_comment_title), ''),
             NULLIF(TRIM(review_comment_message), ''),
-            TRIM(review_creation_date)::TIMESTAMP,
-            TRIM(review_answer_timestamp)::TIMESTAMP
+            NULLIF(TRIM(review_creation_date), '')::TIMESTAMP,
+            NULLIF(TRIM(review_answer_timestamp), '')::TIMESTAMP
         FROM staging.order_reviews
         ON CONFLICT (review_id, order_id) DO NOTHING
         """
@@ -631,6 +649,30 @@ def load_clean_order_reviews(engine):
         f"Loaded {result.rowcount} reviews "
         "into clean.order_reviews."
     )
+
+
+def truncate_clean_tables(engine):
+    """Clear all clean tables before a full refresh."""
+    query = text(
+        """
+        TRUNCATE TABLE
+            clean.order_items,
+            clean.order_payments,
+            clean.order_reviews,
+            clean.orders,
+            clean.customers,
+            clean.products,
+            clean.sellers,
+            clean.category_translation,
+            clean.geolocation
+        """
+    )
+
+    with engine.begin() as connection:
+        connection.execute(query)
+
+    print("PASS: Clean tables truncated successfully.")
+
 
 def main():
     """Run the staging transformation preparation checks."""
@@ -649,6 +691,7 @@ def main():
         create_clean_order_items(engine)
         create_clean_order_payments(engine)
         create_clean_order_reviews(engine)
+        truncate_clean_tables(engine)
         load_clean_customers(engine)
         load_clean_products(engine)
         load_clean_sellers(engine)

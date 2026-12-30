@@ -51,15 +51,38 @@ def validate_source_files():
     print(f"Source validation successful: {len(CSV_FILES)} files found.")
 
 
-
 def create_db_engine():
     """Create a PostgreSQL connection using credentials from .env."""
+    required_variables = [
+        "DB_USER",
+        "DB_PASSWORD",
+        "DB_HOST",
+        "DB_NAME",
+    ]
+
+    missing_variables = [
+        variable
+        for variable in required_variables
+        if not os.getenv(variable)
+    ]
+
+    if missing_variables:
+        raise ValueError(
+            "Missing required database environment variables: "
+            + ", ".join(missing_variables)
+        )
+
+    try:
+        port = int(os.getenv("DB_PORT", "5432"))
+    except ValueError as exc:
+        raise ValueError("DB_PORT must be a valid integer.") from exc
+
     connection_url = URL.create(
         drivername="postgresql+psycopg",
         username=os.getenv("DB_USER"),
         password=os.getenv("DB_PASSWORD"),
         host=os.getenv("DB_HOST"),
-        port=int(os.getenv("DB_PORT", "5432")),
+        port=port,
         database=os.getenv("DB_NAME"),
     )
 
@@ -92,7 +115,6 @@ def validate_row_count(engine, table_name, expected_rows):
     print(f"Row count validation passed: {table_name} ({actual_rows:,} rows).")
 
 
-
 def load_csv_to_staging(engine, filename, table_name):
     """Load a CSV into a temporary table and publish it after success."""
     file_path = RAW_DATA_DIR / filename
@@ -107,8 +129,13 @@ def load_csv_to_staging(engine, filename, table_name):
     first_chunk = True
 
     try:
-        # Load each batch into a temporary table, preserving the final table.
-        for chunk in pd.read_csv(file_path, chunksize=CHUNK_SIZE, dtype=str, keep_default_na=False,):
+        # Load each batch into a temporary table.
+        for chunk in pd.read_csv(
+            file_path,
+            chunksize=CHUNK_SIZE,
+            dtype=str,
+            keep_default_na=False,
+        ):
             chunk.to_sql(
                 name=temp_table,
                 con=engine,
@@ -122,15 +149,18 @@ def load_csv_to_staging(engine, filename, table_name):
             total_rows += len(chunk)
             first_chunk = False
 
-        # An empty source file should not replace a valid existing table.
+        # Prevent an empty source file from replacing a valid table.
         if first_chunk:
             raise ValueError(f"Source CSV is empty: {filename}")
 
-        # Publish the completed table in one database transaction.
+        # Validate the temporary table before publishing it.
+        validate_row_count(engine, temp_table, total_rows)
+
+        # Replace the existing table in one transaction.
         with engine.begin() as connection:
             connection.execute(
                 text(
-                    f"DROP TABLE IF EXISTS "
+                    f'DROP TABLE IF EXISTS '
                     f'"{SCHEMA_NAME}"."{table_name}"'
                 )
             )
@@ -145,11 +175,9 @@ def load_csv_to_staging(engine, filename, table_name):
             f"Loaded {total_rows:,} rows into "
             f"{SCHEMA_NAME}.{table_name}."
         )
-        
-        validate_row_count(engine, table_name, total_rows)
 
     except Exception:
-        # Remove the incomplete temporary table, if one was created.
+        # Remove the temporary table if ingestion fails.
         try:
             with engine.begin() as connection:
                 connection.execute(
@@ -164,9 +192,9 @@ def load_csv_to_staging(engine, filename, table_name):
         raise
 
 
-
 def main():
-    
+    """Run the complete CSV ingestion pipeline."""
+
     # Validate all source files before making database changes.
     validate_source_files()
     engine = create_db_engine()

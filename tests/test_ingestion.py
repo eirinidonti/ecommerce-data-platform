@@ -36,6 +36,7 @@ def test_validate_source_files_empty_directory(monkeypatch, tmp_path):
     with pytest.raises(FileNotFoundError):
         ingest_data.validate_source_files()
         
+        
 def test_create_db_engine(monkeypatch):
     """Create a PostgreSQL engine using environment variables."""
     monkeypatch.setenv("DB_USER", "test_user")
@@ -75,6 +76,7 @@ def test_create_staging_schema():
         "CREATE SCHEMA IF NOT EXISTS staging"
     )
     
+    
 def test_validate_row_count_success():
     """Pass validation when actual and expected row counts match."""
     engine = MagicMock()
@@ -111,6 +113,7 @@ def test_load_csv_to_staging_missing_file(monkeypatch, tmp_path):
 
     engine.begin.assert_not_called()
     
+    
 def test_load_csv_to_staging_success(monkeypatch, tmp_path):
     """Load a CSV successfully and publish the staging table."""
     csv_file = tmp_path / "customers.csv"
@@ -134,7 +137,11 @@ def test_load_csv_to_staging_success(monkeypatch, tmp_path):
 
     mock_read_csv.assert_called_once()
     chunk.to_sql.assert_called_once()
-    mock_validate.assert_called_once_with(engine, "customers", 2)
+    mock_validate.assert_called_once_with(
+    engine,
+    "customers__load",
+    2,
+    )   
 
     engine.begin.assert_called_once()
 
@@ -148,6 +155,7 @@ def test_load_csv_to_staging_success(monkeypatch, tmp_path):
         'ALTER TABLE "staging"."customers__load" RENAME TO "customers"' in query
         for query in executed_queries
     )
+    
     
 def test_load_csv_to_staging_failure(monkeypatch, tmp_path):
     """Clean up the temporary table when CSV loading fails."""
@@ -204,6 +212,7 @@ def test_main_success(monkeypatch):
 
     engine.dispose.assert_called_once()
     
+    
 def test_main_disposes_engine_on_failure(monkeypatch):
     """Dispose the database engine when ingestion fails."""
     monkeypatch.setattr(ingest_data, "validate_source_files", MagicMock())
@@ -224,3 +233,35 @@ def test_main_disposes_engine_on_failure(monkeypatch):
         ingest_data.main()
 
     engine.dispose.assert_called_once()
+    
+
+def test_load_csv_to_staging_validation_failure(monkeypatch, tmp_path):
+    """Clean up the temporary table when row count validation fails."""
+    csv_file = tmp_path / "customers.csv"
+    csv_file.touch()
+
+    monkeypatch.setattr(ingest_data, "RAW_DATA_DIR", tmp_path)
+
+    engine = MagicMock()
+    chunk = MagicMock()
+    chunk.__len__ = MagicMock(return_value=2)
+
+    with (
+        patch.object(ingest_data.pd, "read_csv", return_value=[chunk]),
+        patch.object(
+            ingest_data,
+            "validate_row_count",
+            side_effect=ValueError("Row count mismatch"),
+        ),
+        pytest.raises(ValueError, match="Row count mismatch"),
+    ):
+        ingest_data.load_csv_to_staging(
+            engine,
+            "customers.csv",
+            "customers",
+        )
+
+    connection = engine.begin.return_value.__enter__.return_value
+    executed_query = str(connection.execute.call_args.args[0])
+
+    assert 'DROP TABLE IF EXISTS "staging"."customers__load"' in executed_query

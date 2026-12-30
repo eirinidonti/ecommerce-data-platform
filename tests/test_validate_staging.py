@@ -22,6 +22,7 @@ def test_create_db_engine():
     mock_create_engine.assert_called_once()
     assert engine == mock_create_engine.return_value
     
+    
 def test_check_required_columns_success():
     mock_connection = MagicMock()
     mock_connection.execute.return_value.scalar_one.return_value = 0
@@ -34,6 +35,7 @@ def test_check_required_columns_success():
 
     assert result is True
     assert mock_connection.execute.call_count == 2
+    
     
 def test_check_required_columns_failure():
     mock_connection = MagicMock()
@@ -51,6 +53,7 @@ def test_check_required_columns_failure():
     assert result is False
     assert mock_connection.execute.call_count == 2
     
+    
 def test_check_unique_key_success():
     mock_connection = MagicMock()
     mock_connection.execute.return_value.scalar_one.return_value = 0
@@ -63,9 +66,13 @@ def test_check_unique_key_success():
 
     assert result is True
     
+    
 def test_check_unique_key_failure():
     mock_connection = MagicMock()
-    mock_connection.execute.return_value.scalar_one.return_value = 3
+    mock_connection.execute.side_effect = [
+        MagicMock(scalar_one=MagicMock(return_value=0)),
+        MagicMock(scalar_one=MagicMock(return_value=3)),
+    ]
 
     result = validate_staging.check_unique_key(
         mock_connection,
@@ -74,6 +81,8 @@ def test_check_unique_key_failure():
     )
 
     assert result is False
+    assert mock_connection.execute.call_count == 2
+    
     
 def test_check_composite_key_success():
     mock_connection = MagicMock()
@@ -87,6 +96,7 @@ def test_check_composite_key_success():
 
     assert result is True
     
+    
 def test_check_composite_key_failure():
     mock_connection = MagicMock()
     mock_connection.execute.return_value.scalar_one.return_value = 2
@@ -98,6 +108,7 @@ def test_check_composite_key_failure():
     )
 
     assert result is False
+    
     
 def test_check_relationship_success():
     mock_connection = MagicMock()
@@ -113,6 +124,7 @@ def test_check_relationship_success():
 
     assert result is True
     
+    
 def test_check_relationship_failure():
     mock_connection = MagicMock()
     mock_connection.execute.return_value.scalar_one.return_value = 5
@@ -126,6 +138,7 @@ def test_check_relationship_failure():
     )
 
     assert result is False
+    
     
 def test_check_value_range_success():
     mock_connection = MagicMock()
@@ -141,6 +154,7 @@ def test_check_value_range_success():
 
     assert result is True
     
+    
 def test_check_value_range_failure():
     mock_connection = MagicMock()
     mock_connection.execute.return_value.scalar_one.return_value = 3
@@ -154,6 +168,7 @@ def test_check_value_range_failure():
     )
 
     assert result is False
+    
     
 def test_main_success(capsys):
     mock_engine = MagicMock()
@@ -199,6 +214,7 @@ def test_main_success(capsys):
     assert "Failed: 0" in captured.out
     assert "Overall status: PASS" in captured.out
     
+    
 def test_main_validation_failure(capsys):
     mock_engine = MagicMock()
 
@@ -242,3 +258,5 @@ def test_main_validation_failure(capsys):
     assert "Passed: 21" in captured.out
     assert "Failed: 1" in captured.out
     assert "Overall status: FAIL" in captured.out
+    
+    

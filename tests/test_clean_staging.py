@@ -26,7 +26,9 @@ def test_create_db_engine():
     ):
         engine = clean_staging.create_db_engine()
 
-    mock_load_dotenv.assert_called_once_with()
+    mock_load_dotenv.assert_called_once_with(
+    clean_staging.PROJECT_ROOT / ".env"
+    )
     mock_create_engine.assert_called_once()
 
     connection_url = mock_create_engine.call_args[0][0]
@@ -39,6 +41,7 @@ def test_create_db_engine():
     assert connection_url.database == "test_db"
 
     assert engine is mock_create_engine.return_value
+    
     
 def test_create_target_schema():
     mock_engine = MagicMock()
@@ -58,6 +61,7 @@ def test_create_target_schema():
     )
 
     assert 'CREATE SCHEMA IF NOT EXISTS "clean"' in executed_query
+    
     
 def test_check_source_schema_success(capsys):
     mock_engine = MagicMock()
@@ -95,7 +99,8 @@ def test_check_source_schema_missing():
     ):
         clean_staging.check_source_schema(mock_engine)
         
-    def test_check_source_tables_success(capsys):
+        
+def test_check_source_tables_success(capsys):
         mock_engine = MagicMock()
         mock_connection = MagicMock()
 
@@ -138,6 +143,7 @@ def test_check_source_tables_success(capsys):
     captured = capsys.readouterr()
     assert "PASS: All 3 expected tables exist" in captured.out
     
+    
 def test_create_clean_customers():
     mock_engine = MagicMock()
     mock_connection = MagicMock()
@@ -172,6 +178,8 @@ def test_create_clean_customers():
         ("create_clean_order_reviews", "order_reviews"),
     ],
 )
+
+
 def test_create_clean_tables(function_name, table_name):
     mock_engine = MagicMock()
     mock_connection = MagicMock()
@@ -191,6 +199,7 @@ def test_create_clean_tables(function_name, table_name):
     )
 
     assert f"CREATE TABLE IF NOT EXISTS clean.{table_name}" in executed_query
+    
     
 def test_load_clean_products(capsys):
     mock_engine = MagicMock()
@@ -232,6 +241,8 @@ def test_load_clean_products(capsys):
         ("load_clean_order_reviews", "order_reviews"),
     ],
 )
+
+
 def test_load_clean_tables(function_name, table_name):
     mock_engine = MagicMock()
     mock_connection = MagicMock()
@@ -259,6 +270,7 @@ def test_load_clean_tables(function_name, table_name):
         assert "NOT EXISTS" in executed_query
     else:
         assert "ON CONFLICT" in executed_query
+        
         
 @patch("transformation.clean_staging.load_clean_order_reviews")
 @patch("transformation.clean_staging.load_clean_order_payments")
@@ -349,6 +361,8 @@ def test_main_success(
     
 @patch("transformation.clean_staging.check_source_schema")
 @patch("transformation.clean_staging.create_db_engine")
+
+
 def test_main_failure(
     mock_create_engine,
     mock_check_schema,

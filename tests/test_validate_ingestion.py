@@ -27,6 +27,7 @@ def test_create_db_engine(monkeypatch):
     finally:
         engine.dispose()
         
+        
 def test_validate_table_success(monkeypatch, tmp_path):
     """Test validation when CSV and database columns and null counts match."""
     csv_file = tmp_path / "customers.csv"
@@ -85,6 +86,7 @@ def test_validate_table_success(monkeypatch, tmp_path):
 
     assert result is True
     
+    
 def test_validate_table_column_mismatch(monkeypatch, tmp_path):
     """Test validation when CSV and database columns do not match."""
     csv_file = tmp_path / "customers.csv"
@@ -123,6 +125,7 @@ def test_validate_table_column_mismatch(monkeypatch, tmp_path):
         )
 
     assert result is False
+    
     
 def test_validate_table_null_mismatch(monkeypatch, tmp_path):
     """Test validation when CSV and database null counts differ."""
@@ -190,6 +193,7 @@ def test_validate_table_null_mismatch(monkeypatch, tmp_path):
 
     assert result is False
     
+    
 def test_validate_table_database_error(monkeypatch, tmp_path):
     """Test validation when database query fails."""
     csv_file = tmp_path / "customers.csv"
@@ -244,6 +248,7 @@ def test_validate_table_database_error(monkeypatch, tmp_path):
             "customers",
         )
             
+            
 def test_main_success(capsys):
     """Test main when all table validations succeed."""
     engine = MagicMock()
@@ -275,6 +280,7 @@ def test_main_success(capsys):
     captured = capsys.readouterr()
     assert "Validation passed: 9/9 tables." in captured.out
     
+    
 def test_main_validation_failure(capsys):
     """Test main when one or more table validations fail."""
     engine = MagicMock()
@@ -300,3 +306,5 @@ def test_main_validation_failure(capsys):
 
     captured = capsys.readouterr()
     assert "Validation passed: 8/9 tables." in captured.out
+    
+    
